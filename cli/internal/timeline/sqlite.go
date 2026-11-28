@@ -99,8 +99,17 @@ func (s *SQLiteStore) SetTags(ctx context.Context, itemID string, tags []string)
 func (s *SQLiteStore) Sync(ctx context.Context, registry *Registry, from, to time.Time) error {
 	items, errs := registry.FetchAll(ctx, from, to)
 	if len(errs) > 0 {
-		return fmt.Errorf("fetch connectors: %v", errs[0])
+		return fmt.Errorf("fetch connectors: %w", errs[0])
 	}
+	return s.writeItems(ctx, items, false)
+}
+
+// Upsert applies a replica snapshot, replacing the tags for included items.
+func (s *SQLiteStore) Upsert(ctx context.Context, items []Item) error {
+	return s.writeItems(ctx, items, true)
+}
+
+func (s *SQLiteStore) writeItems(ctx context.Context, items []Item, replaceTags bool) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -112,6 +121,9 @@ func (s *SQLiteStore) Sync(ctx context.Context, registry *Registry, from, to tim
 	}
 	defer stmt.Close()
 	for _, item := range items {
+		if item.ID == "" {
+			return fmt.Errorf("timeline item has empty ID")
+		}
 		data, err := json.Marshal(item)
 		if err != nil {
 			return err
@@ -119,30 +131,54 @@ func (s *SQLiteStore) Sync(ctx context.Context, registry *Registry, from, to tim
 		if _, err := stmt.ExecContext(ctx, item.ID, item.Source, item.StartAt.UTC().Format(time.RFC3339Nano), string(data)); err != nil {
 			return err
 		}
+		if replaceTags {
+			if _, err = tx.ExecContext(ctx, `DELETE FROM timeline_tags WHERE item_id = ?`, item.ID); err != nil {
+				return err
+			}
+			for _, tag := range item.Tags {
+				if tag = strings.TrimSpace(tag); tag == "" {
+					continue
+				}
+				if _, err = tx.ExecContext(ctx, `INSERT OR IGNORE INTO timeline_tags(item_id,tag) VALUES(?,?)`, item.ID, tag); err != nil {
+					return err
+				}
+			}
+		}
 	}
 	return tx.Commit()
 }
+
 func (s *SQLiteStore) Read(ctx context.Context, from, to time.Time) ([]Item, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT payload FROM timeline_items WHERE start_at >= ? AND start_at < ? ORDER BY start_at DESC`, from.UTC().Format(time.RFC3339Nano), to.UTC().Format(time.RFC3339Nano))
+	// RFC3339Nano drops trailing zeroes. Sort the UTC suffix before digits
+	// so exact seconds and shortened fractions sort in chronological order.
+	rows, err := s.db.QueryContext(ctx, `SELECT i.id, i.payload, t.tag
+		FROM timeline_items i LEFT JOIN timeline_tags t ON t.item_id = i.id
+		WHERE replace(i.start_at, 'Z', '!') >= replace(?, 'Z', '!')
+		  AND replace(i.start_at, 'Z', '!') < replace(?, 'Z', '!')
+		ORDER BY replace(i.start_at, 'Z', '!') DESC, i.id, t.tag`, from.UTC().Format(time.RFC3339Nano), to.UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	var items []Item
 	for rows.Next() {
-		var payload string
-		if err := rows.Scan(&payload); err != nil {
+		var id, payload string
+		var tag sql.NullString
+		if err := rows.Scan(&id, &payload, &tag); err != nil {
 			return nil, err
 		}
-		var item Item
-		if err := json.Unmarshal([]byte(payload), &item); err != nil {
-			return nil, err
+		if len(items) == 0 || items[len(items)-1].ID != id {
+			var item Item
+			if err := json.Unmarshal([]byte(payload), &item); err != nil {
+				return nil, err
+			}
+			item.Tags = nil
+			items = append(items, item)
 		}
-		item.Tags, err = s.Tags(ctx, item.ID)
-		if err != nil {
-			return nil, err
+		if tag.Valid {
+			item := &items[len(items)-1]
+			item.Tags = append(item.Tags, tag.String)
 		}
-		items = append(items, item)
 	}
 	return items, rows.Err()
 }

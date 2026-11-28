@@ -20,6 +20,7 @@ message TimelineItem {
   string status = 9;
   repeated string people = 10;
   string detail = 11;
+  repeated string tags = 12;
 }
 
 message GetTimelineRequest {
@@ -29,4 +30,9 @@ message GetTimelineRequest {
 
 message GetTimelineResponse {
   repeated TimelineItem items = 1;
+}
+
+// TimelineReplication is served as unary binary protobuf over HTTP/3.
+service TimelineReplication {
+  rpc GetTimeline(GetTimelineRequest) returns (GetTimelineResponse);
 }

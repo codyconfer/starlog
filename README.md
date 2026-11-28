@@ -23,4 +23,17 @@ git submodule update --init clients/<name>
 
 Avoid hard-coding optional client paths in root targets. To initialize all submodules, use `git submodule update --init --recursive`.
 
-The existing Go CLI is the `cli` Nx project. Protobuf contracts remain in `proto/`; generated bindings are intentionally not checked in (see `proto/README.md`).
+The existing Go CLI is the `cli` Nx project. Protobuf contracts live in `proto/` (see `proto/README.md`).
+
+## Replicate a timeline over QUIC
+
+Set the same `token` in the server and client JSON configs. Use `STARLOG_CONFIG` to select separate configs and set a different `database_path` for each when testing on one machine. From `cli/`:
+
+```sh
+STARLOG_CONFIG=/path/to/server.json go run ./cmd/serve -quic 127.0.0.1:8766 -tls-cert server.pem -tls-key server-key.pem
+STARLOG_CONFIG=/path/to/client.json go run ./cmd/starlog replicate -days 3 -ca root.pem https://127.0.0.1:8766
+```
+
+The address must match the certificate. Omit `-ca` if the certificate is already trusted by the system. QUIC uses UDP; the existing `-http` listener is optional and independent.
+
+Replication pulls a bounded snapshot of the server's stored timeline. It upserts entries by ID and replaces their local tags. It does not push edits, delete entries missing from a snapshot, or track an incremental cursor.
