@@ -2,13 +2,15 @@
 
 Nx workspace for the Starlog Go CLI and shared API contracts. Install Node.js/npm and Go, then run `npm install` once.
 
-## Common commands
+## Make commands
 
 ```sh
-npx nx show projects
-npx nx test cli
-npx nx lint cli
-npx nx build cli
+make install   # install Nx dependencies
+make projects  # list discovered Nx projects
+make test      # test all projects
+make lint      # lint/vet all projects
+make build     # build all projects
+make clean     # reset Nx cache and daemon state
 ```
 
 ## Client apps as submodules
