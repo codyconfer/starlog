@@ -81,7 +81,14 @@ func (s *SQLiteStore) SetTags(ctx context.Context, itemID string, tags []string)
 		return err
 	}
 	defer tx.Rollback()
-	if _, err = tx.ExecContext(ctx, `DELETE FROM timeline_tags WHERE item_id = ?`, itemID); err != nil {
+	if err := replaceItemTags(ctx, tx, itemID, tags); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func replaceItemTags(ctx context.Context, tx *sql.Tx, itemID string, tags []string) error {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM timeline_tags WHERE item_id = ?`, itemID); err != nil {
 		return err
 	}
 	for _, tag := range tags {
@@ -89,11 +96,11 @@ func (s *SQLiteStore) SetTags(ctx context.Context, itemID string, tags []string)
 		if tag == "" {
 			continue
 		}
-		if _, err = tx.ExecContext(ctx, `INSERT OR IGNORE INTO timeline_tags(item_id, tag) VALUES(?, ?)`, itemID, tag); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO timeline_tags(item_id, tag) VALUES(?, ?)`, itemID, tag); err != nil {
 			return err
 		}
 	}
-	return tx.Commit()
+	return nil
 }
 
 func (s *SQLiteStore) Sync(ctx context.Context, registry *Registry, from, to time.Time) error {
@@ -132,16 +139,8 @@ func (s *SQLiteStore) writeItems(ctx context.Context, items []Item, replaceTags 
 			return err
 		}
 		if replaceTags {
-			if _, err = tx.ExecContext(ctx, `DELETE FROM timeline_tags WHERE item_id = ?`, item.ID); err != nil {
+			if err := replaceItemTags(ctx, tx, item.ID, item.Tags); err != nil {
 				return err
-			}
-			for _, tag := range item.Tags {
-				if tag = strings.TrimSpace(tag); tag == "" {
-					continue
-				}
-				if _, err = tx.ExecContext(ctx, `INSERT OR IGNORE INTO timeline_tags(item_id,tag) VALUES(?,?)`, item.ID, tag); err != nil {
-					return err
-				}
 			}
 		}
 	}

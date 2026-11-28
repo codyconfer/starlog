@@ -2,11 +2,9 @@ package main
 
 import (
 	"context"
-	"crypto/tls"
 	"errors"
 	"flag"
 	"fmt"
-	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -18,7 +16,6 @@ import (
 	"github.com/codyconfer/starlog/cli/internal/timeline"
 	"github.com/codyconfer/starlog/cli/plugins/connectors"
 	"github.com/codyconfer/starlog/cli/plugins/servers"
-	"github.com/quic-go/quic-go/http3"
 )
 
 func main() {
@@ -36,17 +33,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
-	var cert tls.Certificate
-	if *quicAddr != "" {
-		if cfg.Token == "" || *certFile == "" || *keyFile == "" {
-			fmt.Fprintln(os.Stderr, "QUIC requires a configured token, -tls-cert, and -tls-key")
-			os.Exit(2)
-		}
-		cert, err = tls.LoadX509KeyPair(*certFile, *keyFile)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(2)
-		}
+	quic, err := newReplicationServer(*quicAddr, *certFile, *keyFile, cfg.Token)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
 	}
 	registry := connectors.DemoRegistry(time.Now())
 	storePath := cfg.DatabasePath
@@ -75,15 +65,7 @@ func main() {
 	syncCancel()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	var udp net.PacketConn
-	if *quicAddr != "" {
-		udp, err = net.ListenPacket("udp", *quicAddr)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
-		}
-		defer udp.Close()
-	}
+
 	interval := time.Duration(cfg.SyncIntervalSeconds) * time.Second
 	if interval > 0 {
 		wgSync := make(chan struct{})
@@ -108,6 +90,14 @@ func main() {
 	}
 	errs := make(chan error, 2)
 	var wg sync.WaitGroup
+	start := func(serve func() error, shutdown func(context.Context) error, closeServer func() error) {
+		wg.Go(func() {
+			if err := serve(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				errs <- err
+			}
+		})
+		wg.Go(func() { shutdownOnCancel(ctx, shutdown, closeServer) })
+	}
 	if *httpEnabled {
 		addr := cfg.Address
 		if addr == "" {
@@ -117,30 +107,12 @@ func main() {
 			addr = "127.0.0.1:8765"
 		}
 		srv := &http.Server{Addr: addr, Handler: servers.TimelineHTTP{Registry: registry, Store: store, Token: cfg.Token}.Handler(), ReadHeaderTimeout: 5 * time.Second}
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			fmt.Fprintln(os.Stderr, "HTTP server listening on", addr)
-			err := srv.ListenAndServe()
-			if err != nil && !errors.Is(err, http.ErrServerClosed) {
-				errs <- err
-			}
-		}()
-		wg.Go(func() { shutdownOnCancel(ctx, srv.Shutdown, srv.Close) })
+		fmt.Fprintln(os.Stderr, "HTTP server listening on", addr)
+		start(srv.ListenAndServe, srv.Shutdown, srv.Close)
 	}
-	if udp != nil {
-		srv := &http3.Server{
-			TLSConfig:   &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS13},
-			Handler:     servers.ReplicationHTTP{Store: store, Token: cfg.Token}.Handler(),
-			IdleTimeout: 30 * time.Second,
-		}
-		wg.Go(func() {
-			fmt.Fprintln(os.Stderr, "HTTP/3 replication listening on", udp.LocalAddr())
-			if err := srv.Serve(udp); err != nil && !errors.Is(err, http.ErrServerClosed) {
-				errs <- err
-			}
-		})
-		wg.Go(func() { shutdownOnCancel(ctx, srv.Shutdown, srv.Close) })
+	if quic != nil {
+		quic.Handler = servers.ReplicationHTTP{Store: store, Token: cfg.Token}.Handler()
+		start(quic.serve, quic.Shutdown, quic.Close)
 	}
 	var serveErr error
 	select {
