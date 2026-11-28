@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package starlog.v1;
+
+option go_package = "github.com/codyconfer/starlog/gen/go/starlog/v1;starlogv1";
+
+import "google/protobuf/timestamp.proto";
+
+// TimelineItem is the language-neutral normalized representation of source activity.
+message TimelineItem {
+  // Stable, globally unique, source-namespaced identifier.
+  string id = 1;
+  string source = 2;
+  string kind = 3;
+  string title = 4;
+  google.protobuf.Timestamp start_at = 5;
+  google.protobuf.Timestamp end_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  string url = 8;
+  string status = 9;
+  repeated string people = 10;
+  string detail = 11;
+}
+
+message GetTimelineRequest {
+  google.protobuf.Timestamp from = 1;
+  google.protobuf.Timestamp to = 2;
+}
+
+message GetTimelineResponse {
+  repeated TimelineItem items = 1;
+}
