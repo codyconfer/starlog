@@ -1,0 +1,20 @@
+{
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "name": "cli",
+  "projectType": "application",
+  "root": "cli",
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "go test ./...", "cwd": "cli" }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": { "command": "go build ./cmd/starlog ./cmd/serve", "cwd": "cli" }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": { "command": "go vet ./...", "cwd": "cli" }
+    }
+  }
+}
