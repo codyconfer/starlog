@@ -1,0 +1,17 @@
+# Node/Nx workspace
+node_modules/
+.nx/
+
+# Go build outputs
+*.exe
+*.test
+*.out
+/bin/
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
