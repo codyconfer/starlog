@@ -1,0 +1,20 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "starlog-cosmic",
+  "projectType": "application",
+  "root": "clients/starlog-cosmic",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": { "command": "cargo build", "cwd": "clients/starlog-cosmic" }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "cargo test", "cwd": "clients/starlog-cosmic" }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": { "command": "cargo clippy -- -D warnings", "cwd": "clients/starlog-cosmic" }
+    }
+  }
+}

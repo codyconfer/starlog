@@ -1,0 +1,11 @@
+[package]
+name = "starlog-cosmic"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+iced = { version = "0.13", features = ["tokio"] }
+
+[[bin]]
+name = "starlog-cosmic"
+path = "src/main.rs"
