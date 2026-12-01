@@ -36,7 +36,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
-	quic, err := newReplicationServer(*quicAddr, *certFile, *keyFile, cfg.Token)
+	quic, err := newReplicationServer(*quicAddr, *certFile, *keyFile)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
@@ -45,6 +45,17 @@ func main() {
 		fmt.Fprintln(os.Stderr, "action_token must differ from the replication token")
 		os.Exit(2)
 	}
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	deviceAuth, err := servers.NewDeviceAuth(configDir + string(os.PathSeparator) + "starlog" + string(os.PathSeparator) + "device_tokens.json")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	startDeviceApprovalConsole(deviceAuth)
 	registry := connectors.DemoRegistry(time.Now())
 	if cfg.GitHubUser != "" {
 		if token, err := exec.Command("gh", "auth", "token").Output(); err == nil && len(token) > 0 {
@@ -137,12 +148,12 @@ func main() {
 		if addr == "" {
 			addr = "127.0.0.1:8765"
 		}
-		srv := &http.Server{Addr: addr, Handler: servers.TimelineHTTP{Registry: registry, Store: store, Token: cfg.Token}.Handler(), ReadHeaderTimeout: 5 * time.Second}
+		srv := &http.Server{Addr: addr, Handler: servers.TimelineHTTP{Registry: registry, Store: store, Token: cfg.Token, DeviceAuth: deviceAuth}.Handler(), ReadHeaderTimeout: 5 * time.Second}
 		fmt.Fprintln(os.Stderr, "HTTP server listening on", addr)
 		start(srv.ListenAndServe, srv.Shutdown, srv.Close)
 	}
 	if quic != nil {
-		quic.Handler = servers.ReplicationHTTP{Store: store, Registry: registry, Token: cfg.Token, ActionToken: cfg.ActionToken}.Handler()
+		quic.Handler = servers.ReplicationHTTP{Store: store, Registry: registry, Token: cfg.Token, ActionToken: cfg.ActionToken, DeviceAuth: deviceAuth}.Handler()
 		start(quic.serve, quic.Shutdown, quic.Close)
 	}
 	var serveErr error

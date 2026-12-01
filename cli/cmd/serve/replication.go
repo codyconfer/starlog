@@ -16,12 +16,12 @@ type replicationServer struct {
 }
 
 // An empty address leaves replication disabled.
-func newReplicationServer(addr, certFile, keyFile, token string) (*replicationServer, error) {
+func newReplicationServer(addr, certFile, keyFile string) (*replicationServer, error) {
 	if addr == "" {
 		return nil, nil
 	}
-	if token == "" || certFile == "" || keyFile == "" {
-		return nil, fmt.Errorf("QUIC requires a configured token, -tls-cert, and -tls-key")
+	if certFile == "" || keyFile == "" {
+		return nil, fmt.Errorf("QUIC requires -tls-cert and -tls-key")
 	}
 	cert, err := tls.LoadX509KeyPair(certFile, keyFile)
 	if err != nil {

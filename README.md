@@ -39,9 +39,15 @@ In the timeline, press `c` to add a comment to the selected item. Press `e` to m
 
 Run `starlog connect` for an interactive connector setup, or choose one directly with `starlog connect github` or `starlog connect google-tasks`. GitHub uses the GitHub CLI: install `gh` and run `gh auth login`; Starlog uses that same `gh` login when the server starts. Google Tasks prompts for a list ID and an OAuth access token with the `https://www.googleapis.com/auth/tasks` scope. Token input is hidden and the token is stored in the OS keychain; Google access tokens expire, so reconnect with a fresh token when needed. Connector settings are saved in the Starlog config, and the server must run as the same OS user to access its keychain credentials.
 
+## Register client devices
+
+Run `starlog register [-name device-name] [-ca root.pem] https://server-host:port` on the client. The client displays an 8-character code; the server console displays the same code and device name. Verify they match, then type the code into the server console to approve. The client waits for approval and saves its unique bearer credential in its Starlog config (file permissions are restricted to the current user). Cancel with Ctrl-C and retry if the code expires after five minutes.
+
+The CLI registration command connects over HTTP/3, so start `serve -quic` with a TLS certificate and key; registered credentials then work for QUIC replication. The same registration API is also exposed on `serve -http` for HTTP clients, but that listener is plain HTTP and should only be exposed through a trusted TLS reverse proxy. Do not expose the development HTTP listener directly to an untrusted network. Server-side credential hashes are stored in `device_tokens.json` under the Starlog user config directory. Existing static `token` configurations remain accepted as bootstrap credentials. `STARLOG_CONFIG` selects the client's config when registering.
+
 ## Replicate a timeline over QUIC
 
-Set the same `token` in the server and client JSON configs. Use `STARLOG_CONFIG` to select separate configs and set a different `database_path` for each when testing on one machine. From `cli/`:
+For manual/shared-token setups, set the same `token` in the server and client JSON configs. Registered clients use their generated device credential as the client `token`. Use `STARLOG_CONFIG` to select separate configs and set a different `database_path` for each when testing on one machine. From `cli/`:
 
 ```sh
 STARLOG_CONFIG=/path/to/server.json go run ./cmd/serve -quic 127.0.0.1:8766 -tls-cert server.pem -tls-key server-key.pem

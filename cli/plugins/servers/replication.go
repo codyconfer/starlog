@@ -2,7 +2,6 @@ package servers
 
 import (
 	"context"
-	"crypto/subtle"
 	"io"
 	"mime"
 	"net/http"
@@ -39,10 +38,14 @@ type ReplicationHTTP struct {
 	Registry    *timeline.Registry
 	Token       string
 	ActionToken string
+	DeviceAuth  *DeviceAuth
 }
 
 func (s ReplicationHTTP) Handler() http.Handler {
 	mux := http.NewServeMux()
+	if s.DeviceAuth != nil {
+		s.DeviceAuth.registerRoutes(mux)
+	}
 	mux.HandleFunc("POST "+replicationPath, s.getTimeline)
 	mux.HandleFunc("POST "+changesReplicationPath, s.syncChanges)
 	s.registerActionRoutes(mux)
@@ -51,7 +54,7 @@ func (s ReplicationHTTP) Handler() http.Handler {
 
 func (s ReplicationHTTP) syncChanges(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	if s.Token == "" || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+s.Token)) != 1 {
+	if !authorized(r.Header.Get("Authorization"), s.Token, s.DeviceAuth) {
 		w.Header().Set("WWW-Authenticate", "Bearer")
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
@@ -171,7 +174,7 @@ func encodeTagChange(change timeline.TagChange) *pb.TagChange {
 
 func (s ReplicationHTTP) getTimeline(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	if s.Token == "" || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+s.Token)) != 1 {
+	if !authorized(r.Header.Get("Authorization"), s.Token, s.DeviceAuth) {
 		w.Header().Set("WWW-Authenticate", "Bearer")
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return

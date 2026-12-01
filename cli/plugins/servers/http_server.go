@@ -10,15 +10,19 @@ import (
 )
 
 type TimelineHTTP struct {
-	Registry *timeline.Registry
-	Store    *timeline.SQLiteStore
-	Token    string
+	Registry   *timeline.Registry
+	Store      *timeline.SQLiteStore
+	Token      string
+	DeviceAuth *DeviceAuth
 }
 
 func (s TimelineHTTP) Handler() http.Handler {
 	mux := http.NewServeMux()
+	if s.DeviceAuth != nil {
+		s.DeviceAuth.registerRoutes(mux)
+	}
 	muxtags := func(w http.ResponseWriter, r *http.Request) bool {
-		if s.Token != "" && r.Header.Get("Authorization") != "Bearer "+s.Token {
+		if (s.Token != "" || s.DeviceAuth != nil) && !authorized(r.Header.Get("Authorization"), s.Token, s.DeviceAuth) {
 			http.Error(w, "unauthorized", 401)
 			return false
 		}
@@ -65,7 +69,7 @@ func (s TimelineHTTP) Handler() http.Handler {
 	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(204) })
 	mux.HandleFunc("GET /v1/timeline", func(w http.ResponseWriter, r *http.Request) {
-		if s.Token != "" && r.Header.Get("Authorization") != "Bearer "+s.Token {
+		if (s.Token != "" || s.DeviceAuth != nil) && !authorized(r.Header.Get("Authorization"), s.Token, s.DeviceAuth) {
 			http.Error(w, "unauthorized", 401)
 			return
 		}

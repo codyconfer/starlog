@@ -28,6 +28,8 @@ func main() {
 			command = actionsCommand
 		case "connect":
 			command = connectCommand
+		case "register":
+			command = registerCommand
 		}
 		if command != nil {
 			if err := command(args[1:]); err != nil {

@@ -34,6 +34,9 @@ func Save(path string, cfg Config) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return fmt.Errorf("create config directory: %w", err)
 	}
+	if err := os.Chmod(path, 0600); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("secure config: %w", err)
+	}
 	if err := os.WriteFile(path, append(data, '\n'), 0600); err != nil {
 		return fmt.Errorf("write config: %w", err)
 	}
