@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"os/exec"
 	"os/signal"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -16,6 +18,7 @@ import (
 	"github.com/codyconfer/starlog/cli/internal/timeline"
 	"github.com/codyconfer/starlog/cli/plugins/connectors"
 	"github.com/codyconfer/starlog/cli/plugins/servers"
+	"github.com/go-keyring/keyring"
 )
 
 func main() {
@@ -43,8 +46,22 @@ func main() {
 		os.Exit(2)
 	}
 	registry := connectors.DemoRegistry(time.Now())
+	if cfg.GitHubUser != "" {
+		if token, err := exec.Command("gh", "auth", "token").Output(); err == nil && len(token) > 0 {
+			if err := registry.Register(connectors.NewGitHub(strings.TrimSpace(string(token)), cfg.GitHubUser)); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(2)
+			}
+		}
+	}
 	if cfg.GoogleTasksListID != "" {
-		google, err := connectors.NewGoogleTasks(cfg.GoogleTasksListID, os.Getenv("STARLOG_GOOGLE_TASKS_ACCESS_TOKEN"))
+		token := os.Getenv("STARLOG_GOOGLE_TASKS_ACCESS_TOKEN")
+		if token == "" {
+			if stored, err := keyring.Get("Starlog Connectors", "google-tasks-access-token"); err == nil {
+				token = string(stored)
+			}
+		}
+		google, err := connectors.NewGoogleTasks(cfg.GoogleTasksListID, token)
 		if err == nil {
 			err = registry.Register(google)
 		}

@@ -28,6 +28,7 @@ const (
 	TagChange_OPERATION_UNSPECIFIED TagChange_Operation = 0
 	TagChange_ADD                   TagChange_Operation = 1
 	TagChange_REMOVE                TagChange_Operation = 2
+	TagChange_EDIT                  TagChange_Operation = 3
 )
 
 // Enum value maps for TagChange_Operation.
@@ -36,11 +37,13 @@ var (
 		0: "OPERATION_UNSPECIFIED",
 		1: "ADD",
 		2: "REMOVE",
+		3: "EDIT",
 	}
 	TagChange_Operation_value = map[string]int32{
 		"OPERATION_UNSPECIFIED": 0,
 		"ADD":                   1,
 		"REMOVE":                2,
+		"EDIT":                  3,
 	}
 )
 
@@ -310,9 +313,10 @@ func (x *GetTimelineResponse) GetItems() []*TimelineItem {
 	return nil
 }
 
-// TagChange is an immutable tag operation. An add is identified by
-// mutation_id; a remove names the add mutation IDs it observed. This allows
-// concurrent additions/removals to merge without replacing a whole tag set.
+// TagChange is an immutable annotation operation. The default target_type is
+// "tag"; "comment" supports ADD, EDIT, and REMOVE. An add is identified by
+// mutation_id; a remove names observed add/comment IDs. This allows changes
+// to merge without replacing whole annotation sets.
 type TagChange struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	MutationId     string                 `protobuf:"bytes,1,opt,name=mutation_id,json=mutationId,proto3" json:"mutation_id,omitempty"`
@@ -323,8 +327,10 @@ type TagChange struct {
 	Operation      TagChange_Operation    `protobuf:"varint,6,opt,name=operation,proto3,enum=starlog.v1.TagChange_Operation" json:"operation,omitempty"`
 	ObservedAddIds []string               `protobuf:"bytes,7,rep,name=observed_add_ids,json=observedAddIds,proto3" json:"observed_add_ids,omitempty"`
 	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// target_type is "tag" (default) or "comment".
+	TargetType    string `protobuf:"bytes,9,opt,name=target_type,json=targetType,proto3" json:"target_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TagChange) Reset() {
@@ -411,6 +417,13 @@ func (x *TagChange) GetCreatedAt() *timestamppb.Timestamp {
 		return x.CreatedAt
 	}
 	return nil
+}
+
+func (x *TagChange) GetTargetType() string {
+	if x != nil {
+		return x.TargetType
+	}
+	return ""
 }
 
 // ChangeCursor is the highest contiguous sequence accepted/received from an
@@ -855,7 +868,7 @@ const file_starlog_v1_timeline_proto_rawDesc = "" +
 	"\x04from\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
 	"\x02to\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\"E\n" +
 	"\x13GetTimelineResponse\x12.\n" +
-	"\x05items\x18\x01 \x03(\v2\x18.starlog.v1.TimelineItemR\x05items\"\xf1\x02\n" +
+	"\x05items\x18\x01 \x03(\v2\x18.starlog.v1.TimelineItemR\x05items\"\x9c\x03\n" +
 	"\tTagChange\x12\x1f\n" +
 	"\vmutation_id\x18\x01 \x01(\tR\n" +
 	"mutationId\x12\x1b\n" +
@@ -866,12 +879,15 @@ const file_starlog_v1_timeline_proto_rawDesc = "" +
 	"\toperation\x18\x06 \x01(\x0e2\x1f.starlog.v1.TagChange.OperationR\toperation\x12(\n" +
 	"\x10observed_add_ids\x18\a \x03(\tR\x0eobservedAddIds\x129\n" +
 	"\n" +
-	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\";\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x1f\n" +
+	"\vtarget_type\x18\t \x01(\tR\n" +
+	"targetType\"E\n" +
 	"\tOperation\x12\x19\n" +
 	"\x15OPERATION_UNSPECIFIED\x10\x00\x12\a\n" +
 	"\x03ADD\x10\x01\x12\n" +
 	"\n" +
-	"\x06REMOVE\x10\x02\"G\n" +
+	"\x06REMOVE\x10\x02\x12\b\n" +
+	"\x04EDIT\x10\x03\"G\n" +
 	"\fChangeCursor\x12\x1b\n" +
 	"\torigin_id\x18\x01 \x01(\tR\boriginId\x12\x1a\n" +
 	"\bsequence\x18\x02 \x01(\x04R\bsequence\"\xa3\x01\n" +

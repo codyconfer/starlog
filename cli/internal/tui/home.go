@@ -10,10 +10,14 @@ import (
 
 type View struct{ Name, Query string }
 
+type Comment struct {
+	ID, Text string
+}
 type Item struct {
 	ID, Source, Kind, Title, Detail string
 	SearchKeyword                   string
 	Tags                            []string
+	Comments                        []Comment
 	StartAt                         time.Time
 }
 type Home struct {
@@ -31,8 +35,15 @@ type Home struct {
 	FilterCursor                                                          int
 	SaveView                                                              func(name, query string) error
 	SaveTags                                                              func(id string, tags []string) error
+	AddComment                                                            func(itemID, text string) (Comment, error)
+	EditComment                                                           func(itemID, commentID, text string) error
+	DeleteComment                                                         func(itemID, commentID string) error
 	EditingTags                                                           bool
 	TagInput                                                              string
+	AddingComment, SelectingComment, EditingComment                       bool
+	CommentCursor                                                         int
+	CommentInput                                                          string
+	EditingCommentID                                                      string
 }
 
 func (m Home) Init() tea.Cmd { return nil }
@@ -97,6 +108,79 @@ func (m *Home) switchView(delta int) {
 	m.Query = ""
 	m.SubmittedQuery = m.Views[idx].Query
 	m.Cursor = 0
+}
+
+func (m *Home) updateCommentInput(msg tea.KeyMsg) {
+	switch msg.String() {
+	case "esc":
+		m.AddingComment, m.EditingComment = false, false
+		m.CommentInput, m.EditingCommentID = "", ""
+	case "enter":
+		if item := m.selectedItem(); item != nil {
+			if m.AddingComment && m.AddComment != nil {
+				if comment, err := m.AddComment(item.ID, m.CommentInput); err == nil {
+					item.Comments = append(item.Comments, comment)
+				}
+			} else if m.EditingComment && m.EditComment != nil {
+				if m.EditComment(item.ID, m.EditingCommentID, m.CommentInput) == nil {
+					for i := range item.Comments {
+						if item.Comments[i].ID == m.EditingCommentID {
+							item.Comments[i].Text = m.CommentInput
+							break
+						}
+					}
+				}
+			}
+		}
+		m.AddingComment, m.EditingComment = false, false
+		m.CommentInput, m.EditingCommentID = "", ""
+	case "backspace":
+		if len(m.CommentInput) > 0 {
+			m.CommentInput = m.CommentInput[:len(m.CommentInput)-1]
+		}
+	default:
+		if len(msg.String()) == 1 {
+			m.CommentInput += msg.String()
+		}
+	}
+}
+
+func (m *Home) updateCommentSelection(msg tea.KeyMsg) {
+	item := m.selectedItem()
+	if item == nil {
+		m.SelectingComment = false
+		return
+	}
+	switch msg.String() {
+	case "esc", "e":
+		m.SelectingComment = false
+	case "up", "k":
+		if m.CommentCursor > 0 {
+			m.CommentCursor--
+		}
+	case "down", "j":
+		if m.CommentCursor < len(item.Comments)-1 {
+			m.CommentCursor++
+		}
+	case "enter":
+		if m.CommentCursor >= 0 && m.CommentCursor < len(item.Comments) {
+			comment := item.Comments[m.CommentCursor]
+			m.EditingComment, m.EditingCommentID, m.CommentInput = true, comment.ID, comment.Text
+		}
+	case "d":
+		if m.CommentCursor >= 0 && m.CommentCursor < len(item.Comments) && m.DeleteComment != nil {
+			comment := item.Comments[m.CommentCursor]
+			if m.DeleteComment(item.ID, comment.ID) == nil {
+				item.Comments = append(item.Comments[:m.CommentCursor], item.Comments[m.CommentCursor+1:]...)
+				if m.CommentCursor >= len(item.Comments) {
+					m.CommentCursor = max(0, len(item.Comments)-1)
+				}
+				if len(item.Comments) == 0 {
+					m.SelectingComment = false
+				}
+			}
+		}
+	}
 }
 
 func (m *Home) updateTagEdit(msg tea.KeyMsg) {
@@ -255,6 +339,14 @@ func (m Home) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.updateTagEdit(msg)
 			return m, nil
 		}
+		if m.AddingComment || m.EditingComment {
+			m.updateCommentInput(msg)
+			return m, nil
+		}
+		if m.SelectingComment {
+			m.updateCommentSelection(msg)
+			return m, nil
+		}
 		if m.SelectingFilter {
 			m.updateFilterSelection(msg)
 			return m, nil
@@ -267,6 +359,18 @@ func (m Home) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if item := m.selectedItem(); item != nil {
 				m.EditingTags = true
 				m.TagInput = strings.Join(item.Tags, ", ")
+			}
+			return m, nil
+		}
+		if msg.String() == "c" {
+			if m.selectedItem() != nil {
+				m.AddingComment, m.CommentInput = true, ""
+			}
+			return m, nil
+		}
+		if msg.String() == "e" {
+			if item := m.selectedItem(); item != nil && len(item.Comments) > 0 {
+				m.SelectingComment, m.CommentCursor = true, 0
 			}
 			return m, nil
 		}

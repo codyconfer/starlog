@@ -31,6 +31,14 @@ In the CLI, press `/` and enter `pr:timeline` to find pull requests containing `
 
 Entries stored before keywords were added need to be refreshed or pulled again before they match a keyword filter.
 
+## Comment on timeline items
+
+In the timeline, press `c` to add a comment to the selected item. Press `e` to manage its comments: use the arrow keys to select, Enter to edit, `d` to delete, and Esc to close. Comments are stored locally and exchanged with the bidirectional `starlog replicate -changes` sync, like tags. A concurrent edit resolves by event timestamp, then replica ID and sequence.
+
+## Connect services
+
+Run `starlog connect` for an interactive connector setup, or choose one directly with `starlog connect github` or `starlog connect google-tasks`. GitHub uses the GitHub CLI: install `gh` and run `gh auth login`; Starlog uses that same `gh` login when the server starts. Google Tasks prompts for a list ID and an OAuth access token with the `https://www.googleapis.com/auth/tasks` scope. Token input is hidden and the token is stored in the OS keychain; Google access tokens expire, so reconnect with a fresh token when needed. Connector settings are saved in the Starlog config, and the server must run as the same OS user to access its keychain credentials.
+
 ## Replicate a timeline over QUIC
 
 Set the same `token` in the server and client JSON configs. Use `STARLOG_CONFIG` to select separate configs and set a different `database_path` for each when testing on one machine. From `cli/`:

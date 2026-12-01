@@ -34,14 +34,16 @@ message GetTimelineResponse {
   repeated TimelineItem items = 1;
 }
 
-// TagChange is an immutable tag operation. An add is identified by
-// mutation_id; a remove names the add mutation IDs it observed. This allows
-// concurrent additions/removals to merge without replacing a whole tag set.
+// TagChange is an immutable annotation operation. The default target_type is
+// "tag"; "comment" supports ADD, EDIT, and REMOVE. An add is identified by
+// mutation_id; a remove names observed add/comment IDs. This allows changes
+// to merge without replacing whole annotation sets.
 message TagChange {
   enum Operation {
     OPERATION_UNSPECIFIED = 0;
     ADD = 1;
     REMOVE = 2;
+    EDIT = 3;
   }
 
   string mutation_id = 1;
@@ -52,6 +54,8 @@ message TagChange {
   Operation operation = 6;
   repeated string observed_add_ids = 7;
   google.protobuf.Timestamp created_at = 8;
+  // target_type is "tag" (default) or "comment".
+  string target_type = 9;
 }
 
 // ChangeCursor is the highest contiguous sequence accepted/received from an

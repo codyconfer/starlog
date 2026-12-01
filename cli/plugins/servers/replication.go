@@ -96,11 +96,21 @@ func (s ReplicationHTTP) syncChanges(w http.ResponseWriter, r *http.Request) {
 			operation = "ADD"
 		case pb.TagChange_REMOVE:
 			operation = "REMOVE"
+		case pb.TagChange_EDIT:
+			operation = "EDIT"
 		default:
-			http.Error(w, "invalid tag change operation", http.StatusBadRequest)
+			http.Error(w, "invalid annotation change operation", http.StatusBadRequest)
 			return
 		}
-		item := timeline.TagChange{MutationID: change.MutationId, OriginID: change.OriginId, Sequence: change.Sequence, ItemID: change.ItemId, Tag: change.Tag, Operation: operation, ObservedAddIDs: change.ObservedAddIds}
+		targetType := change.TargetType
+		if targetType == "" {
+			targetType = "tag"
+		}
+		if targetType != "tag" && targetType != "comment" || targetType == "tag" && operation == "EDIT" {
+			http.Error(w, "invalid annotation change type", http.StatusBadRequest)
+			return
+		}
+		item := timeline.TagChange{TargetType: targetType, MutationID: change.MutationId, OriginID: change.OriginId, Sequence: change.Sequence, ItemID: change.ItemId, Tag: change.Tag, Operation: operation, ObservedAddIDs: change.ObservedAddIds}
 		if change.CreatedAt != nil {
 			item.CreatedAt = change.CreatedAt.AsTime()
 		}
@@ -153,8 +163,10 @@ func encodeTagChange(change timeline.TagChange) *pb.TagChange {
 		operation = pb.TagChange_ADD
 	} else if change.Operation == "REMOVE" {
 		operation = pb.TagChange_REMOVE
+	} else if change.Operation == "EDIT" {
+		operation = pb.TagChange_EDIT
 	}
-	return &pb.TagChange{MutationId: change.MutationID, OriginId: change.OriginID, Sequence: change.Sequence, ItemId: change.ItemID, Tag: change.Tag, Operation: operation, ObservedAddIds: change.ObservedAddIDs, CreatedAt: timestamppb.New(change.CreatedAt)}
+	return &pb.TagChange{MutationId: change.MutationID, OriginId: change.OriginID, Sequence: change.Sequence, ItemId: change.ItemID, Tag: change.Tag, Operation: operation, ObservedAddIds: change.ObservedAddIDs, CreatedAt: timestamppb.New(change.CreatedAt), TargetType: change.TargetType}
 }
 
 func (s ReplicationHTTP) getTimeline(w http.ResponseWriter, r *http.Request) {

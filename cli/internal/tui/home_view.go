@@ -66,6 +66,13 @@ func (m Home) View() string {
 		space := layout.NewSurface(2, lipgloss.Color(backgroundColor(m.InfoBackground))).Gap()
 		dateSeparator := lipgloss.NewStyle().Foreground(lipgloss.Color("241")).Background(lipgloss.Color(backgroundColor(m.InfoBackground))).Render("· ")
 		line := marker + meta + space + dateSeparator + date + lipgloss.NewStyle().Foreground(lipgloss.Color("241")).Background(lipgloss.Color(backgroundColor(m.InfoBackground))).Render(" · ") + timeText + "\n" + rail + space + title + "\n" + rail + space + detail
+		for commentIndex, comment := range it.Comments {
+			prefix := "  • "
+			if m.SelectingComment && selected && commentIndex == m.CommentCursor {
+				prefix = "  > "
+			}
+			line += "\n" + rail + space + frame.Theme().Dim.Render(prefix+comment.Text)
+		}
 		timelineRows = append(timelineRows, line)
 	}
 	background := string(BackgroundForPanel(m.PanelType, m.InfoBackground, m.WarningBackground, m.ErrorBackground, m.SuccessBackground))
@@ -115,9 +122,19 @@ func (m Home) View() string {
 		}
 		filters = layout.NewSurface(4, lipgloss.Color(background)).Gap() + filterText + layout.NewSurface(max(1, w-2-filterWidth), lipgloss.Color(background)).Gap()
 	}
-	legendText := "↑/k previous  •  ↓/j next  •  t edit tags  •  / filter  •  q quit"
+	legendText := "↑/k previous  •  ↓/j next  •  t edit tags  •  c add comment  •  e manage comments  •  / filter  •  q quit"
 	if m.EditingTags {
 		legendText = "Tags (comma-separated): " + m.TagInput + "▏  enter save • esc cancel"
+	}
+	if m.AddingComment || m.EditingComment {
+		label := "Add comment: "
+		if m.EditingComment {
+			label = "Edit comment: "
+		}
+		legendText = label + m.CommentInput + "▏  enter save • esc cancel"
+	}
+	if m.SelectingComment {
+		legendText = "↑/k ↓/j select  •  enter edit  •  d delete  •  esc close"
 	}
 	if m.QueryActive {
 		legendText = "enter apply  •  esc cancel"

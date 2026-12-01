@@ -27,7 +27,13 @@ func TestSyncChangesHTTPExchangesBothDirections(t *testing.T) {
 	if err := serverStore.SetTags(ctx, "old-item", []string{"server-tag"}); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := serverStore.AddComment(ctx, "old-item", "server note"); err != nil {
+		t.Fatal(err)
+	}
 	if err := clientStore.SetTags(ctx, "old-item", []string{"client-tag"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := clientStore.AddComment(ctx, "old-item", "client note"); err != nil {
 		t.Fatal(err)
 	}
 	clientID, err := clientStore.DeviceID(ctx)
@@ -58,10 +64,10 @@ func TestSyncChangesHTTPExchangesBothDirections(t *testing.T) {
 	if err := proto.Unmarshal(response.Body.Bytes(), &result); err != nil {
 		t.Fatal(err)
 	}
-	if len(result.AcceptedCursors) != 1 || result.AcceptedCursors[0].OriginId != clientID || result.AcceptedCursors[0].Sequence != 1 {
+	if len(result.AcceptedCursors) != 1 || result.AcceptedCursors[0].OriginId != clientID || result.AcceptedCursors[0].Sequence != 2 {
 		t.Fatalf("unexpected ack: %#v", result.AcceptedCursors)
 	}
-	if len(result.Changes) != 1 || result.Changes[0].Tag != "server-tag" {
+	if len(result.Changes) != 2 || result.Changes[0].Tag != "server-tag" || result.Changes[1].TargetType != "comment" || result.Changes[1].Tag != "server note" {
 		t.Fatalf("unexpected server changes: %#v", result.Changes)
 	}
 	// Simulate a lost response: replay the same operation IDs and verify the
@@ -84,14 +90,18 @@ func TestSyncChangesHTTPExchangesBothDirections(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(stored) != 1 {
+	if len(stored) != 2 {
 		t.Fatalf("replay duplicated changes: %#v", stored)
 	}
-	incoming, err := decodeTagChange(result.Changes[0])
-	if err != nil {
-		t.Fatal(err)
+	incoming := make([]timeline.TagChange, 0, len(result.Changes))
+	for _, wireChange := range result.Changes {
+		change, err := decodeTagChange(wireChange)
+		if err != nil {
+			t.Fatal(err)
+		}
+		incoming = append(incoming, change)
 	}
-	if err := clientStore.ApplyRemoteChanges(ctx, []timeline.TagChange{incoming}); err != nil {
+	if err := clientStore.ApplyRemoteChanges(ctx, incoming); err != nil {
 		t.Fatal(err)
 	}
 	serverTags, err := serverStore.Tags(ctx, "old-item")
@@ -107,5 +117,16 @@ func TestSyncChangesHTTPExchangesBothDirections(t *testing.T) {
 	}
 	if len(clientTags) != 2 || clientTags[0] != "client-tag" || clientTags[1] != "server-tag" {
 		t.Fatalf("client did not merge pulled tag: %#v", clientTags)
+	}
+	serverComments, err := serverStore.Comments(ctx, "old-item")
+	if err != nil {
+		t.Fatal(err)
+	}
+	clientComments, err := clientStore.Comments(ctx, "old-item")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(serverComments) != 2 || len(clientComments) != 2 {
+		t.Fatalf("comments did not sync both ways: server=%#v client=%#v", serverComments, clientComments)
 	}
 }

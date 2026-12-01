@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 )
 
 type Config struct {
@@ -25,6 +26,20 @@ type Config struct {
 
 // Load reads a JSON configuration file. An empty path reads STARLOG_CONFIG,
 // then defaults to ~/.config/starlog/config.json. Missing files yield zero values.
+func Save(path string, cfg Config) error {
+	data, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return fmt.Errorf("encode config: %w", err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		return fmt.Errorf("create config directory: %w", err)
+	}
+	if err := os.WriteFile(path, append(data, '\n'), 0600); err != nil {
+		return fmt.Errorf("write config: %w", err)
+	}
+	return nil
+}
+
 func Load(path string) (Config, error) {
 	if path == "" {
 		path = os.Getenv("STARLOG_CONFIG")

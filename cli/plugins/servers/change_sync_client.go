@@ -186,13 +186,22 @@ func decodeTagChange(change *pb.TagChange) (timeline.TagChange, error) {
 		operation = "ADD"
 	case pb.TagChange_REMOVE:
 		operation = "REMOVE"
+	case pb.TagChange_EDIT:
+		operation = "EDIT"
 	default:
 		return timeline.TagChange{}, fmt.Errorf("change response contains invalid operation")
+	}
+	targetType := change.TargetType
+	if targetType == "" {
+		targetType = "tag"
+	}
+	if targetType != "tag" && targetType != "comment" || targetType == "tag" && operation == "EDIT" {
+		return timeline.TagChange{}, fmt.Errorf("change response contains invalid annotation type")
 	}
 	if change.CreatedAt != nil && change.CreatedAt.CheckValid() != nil {
 		return timeline.TagChange{}, fmt.Errorf("change response contains invalid timestamp")
 	}
-	result := timeline.TagChange{MutationID: change.MutationId, OriginID: change.OriginId, Sequence: change.Sequence, ItemID: change.ItemId, Tag: change.Tag, Operation: operation, ObservedAddIDs: change.ObservedAddIds}
+	result := timeline.TagChange{TargetType: targetType, MutationID: change.MutationId, OriginID: change.OriginId, Sequence: change.Sequence, ItemID: change.ItemId, Tag: change.Tag, Operation: operation, ObservedAddIDs: change.ObservedAddIds}
 	if change.CreatedAt != nil {
 		result.CreatedAt = change.CreatedAt.AsTime()
 	}

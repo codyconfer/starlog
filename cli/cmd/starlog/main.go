@@ -26,6 +26,8 @@ func main() {
 			command = replicateCommand
 		case "actions":
 			command = actionsCommand
+		case "connect":
+			command = connectCommand
 		}
 		if command != nil {
 			if err := command(args[1:]); err != nil {
@@ -99,7 +101,16 @@ func main() {
 	}
 	uiItems := make([]tui.Item, 0, len(items))
 	for _, item := range items {
-		uiItems = append(uiItems, tui.Item{ID: item.ID, Source: item.Source, Kind: item.Kind, SearchKeyword: item.SearchKeyword, Title: item.Title, Detail: item.Detail, StartAt: item.StartAt, Tags: item.Tags})
+		comments, err := store.Comments(context.Background(), item.ID)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		uiComments := make([]tui.Comment, 0, len(comments))
+		for _, comment := range comments {
+			uiComments = append(uiComments, tui.Comment{ID: comment.ID, Text: comment.Text})
+		}
+		uiItems = append(uiItems, tui.Item{ID: item.ID, Source: item.Source, Kind: item.Kind, SearchKeyword: item.SearchKeyword, Title: item.Title, Detail: item.Detail, StartAt: item.StartAt, Tags: item.Tags, Comments: uiComments})
 	}
 	savedViews, err := store.Views(context.Background())
 	if err != nil {
@@ -114,6 +125,16 @@ func main() {
 	p := tea.NewProgram(tui.Home{
 		Items: uiItems, Width: 80, Views: views, ViewName: "Home",
 		SaveTags: func(id string, tags []string) error { return store.SetTags(context.Background(), id, tags) },
+		AddComment: func(id, text string) (tui.Comment, error) {
+			comment, err := store.AddComment(context.Background(), id, text)
+			return tui.Comment{ID: comment.ID, Text: comment.Text}, err
+		},
+		EditComment: func(id, commentID, text string) error {
+			return store.EditComment(context.Background(), id, commentID, text)
+		},
+		DeleteComment: func(id, commentID string) error {
+			return store.DeleteComment(context.Background(), id, commentID)
+		},
 		SaveView: func(name, query string) error {
 			return store.SaveView(context.Background(), timeline.View{Name: name, Query: query})
 		},

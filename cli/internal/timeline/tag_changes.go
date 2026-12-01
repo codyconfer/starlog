@@ -13,6 +13,7 @@ import (
 
 // TagChange is a durable, immutable tag operation exchanged between replicas.
 type TagChange struct {
+	TargetType     string
 	MutationID     string
 	OriginID       string
 	Sequence       uint64
@@ -26,15 +27,41 @@ type TagChange struct {
 func initializeChangeTracking(db *sql.DB) error {
 	stmts := []string{
 		`CREATE TABLE IF NOT EXISTS replication_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
-		`CREATE TABLE IF NOT EXISTS replication_changes (mutation_id TEXT PRIMARY KEY, origin_id TEXT NOT NULL, sequence INTEGER NOT NULL, item_id TEXT NOT NULL, tag TEXT NOT NULL, operation TEXT NOT NULL, observed_add_ids TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(origin_id, sequence))`,
+		`CREATE TABLE IF NOT EXISTS replication_changes (mutation_id TEXT PRIMARY KEY, origin_id TEXT NOT NULL, sequence INTEGER NOT NULL, item_id TEXT NOT NULL, tag TEXT NOT NULL, operation TEXT NOT NULL, observed_add_ids TEXT NOT NULL, created_at TEXT NOT NULL, target_type TEXT NOT NULL DEFAULT 'tag', UNIQUE(origin_id, sequence))`,
 		`CREATE INDEX IF NOT EXISTS replication_changes_origin_sequence ON replication_changes(origin_id, sequence)`,
 		`CREATE TABLE IF NOT EXISTS tag_adds (add_id TEXT PRIMARY KEY, item_id TEXT NOT NULL, tag TEXT NOT NULL)`,
 		`CREATE INDEX IF NOT EXISTS tag_adds_item_tag ON tag_adds(item_id, tag)`,
 		`CREATE TABLE IF NOT EXISTS tag_removals (remove_id TEXT NOT NULL, add_id TEXT NOT NULL, PRIMARY KEY(remove_id, add_id))`,
+		`CREATE TABLE IF NOT EXISTS timeline_comments (comment_id TEXT PRIMARY KEY, item_id TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL, edited_at TEXT NOT NULL, edited_origin TEXT NOT NULL, edited_sequence INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)`,
 		`CREATE TABLE IF NOT EXISTS replication_peer_cursors (peer_id TEXT NOT NULL, direction TEXT NOT NULL, origin_id TEXT NOT NULL, sequence INTEGER NOT NULL, PRIMARY KEY(peer_id, direction, origin_id))`,
 	}
 	for _, stmt := range stmts {
 		if _, err := db.Exec(stmt); err != nil {
+			return err
+		}
+	}
+	columns, err := db.Query(`PRAGMA table_info(replication_changes)`)
+	if err != nil {
+		return err
+	}
+	hasTargetType := false
+	for columns.Next() {
+		var cid, notNull, primaryKey int
+		var name, columnType string
+		var defaultValue any
+		if err := columns.Scan(&cid, &name, &columnType, &notNull, &defaultValue, &primaryKey); err != nil {
+			columns.Close()
+			return err
+		}
+		if name == "target_type" {
+			hasTargetType = true
+		}
+	}
+	if err := columns.Close(); err != nil {
+		return err
+	}
+	if !hasTargetType {
+		if _, err := db.Exec(`ALTER TABLE replication_changes ADD COLUMN target_type TEXT NOT NULL DEFAULT 'tag'`); err != nil {
 			return err
 		}
 	}
@@ -74,7 +101,7 @@ func (s *SQLiteStore) Changes(ctx context.Context, originID string, after uint64
 	if limit <= 0 {
 		return nil, fmt.Errorf("change limit must be positive")
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT mutation_id, origin_id, sequence, item_id, tag, operation, observed_add_ids, created_at FROM replication_changes WHERE origin_id=? AND sequence>? ORDER BY sequence LIMIT ?`, originID, after, limit)
+	rows, err := s.db.QueryContext(ctx, `SELECT mutation_id, origin_id, sequence, item_id, tag, operation, observed_add_ids, created_at, target_type FROM replication_changes WHERE origin_id=? AND sequence>? ORDER BY sequence LIMIT ?`, originID, after, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +111,7 @@ func (s *SQLiteStore) Changes(ctx context.Context, originID string, after uint64
 		var c TagChange
 		var seq int64
 		var observed, created string
-		if err := rows.Scan(&c.MutationID, &c.OriginID, &seq, &c.ItemID, &c.Tag, &c.Operation, &observed, &created); err != nil {
+		if err := rows.Scan(&c.MutationID, &c.OriginID, &seq, &c.ItemID, &c.Tag, &c.Operation, &observed, &created, &c.TargetType); err != nil {
 			return nil, err
 		}
 		c.Sequence = uint64(seq)
@@ -185,6 +212,10 @@ func recordTagSet(ctx context.Context, tx *sql.Tx, itemID string, desired []stri
 }
 
 func insertLocalChange(ctx context.Context, tx *sql.Tx, itemID, tag, operation string, observed []string) (TagChange, error) {
+	return insertLocalTypedChange(ctx, tx, "tag", itemID, tag, operation, observed)
+}
+
+func insertLocalTypedChange(ctx context.Context, tx *sql.Tx, targetType, itemID, value, operation string, observed []string) (TagChange, error) {
 	var c TagChange
 	var err error
 	if err = tx.QueryRowContext(ctx, `SELECT value FROM replication_meta WHERE key='device_id'`).Scan(&c.OriginID); err != nil {
@@ -196,12 +227,12 @@ func insertLocalChange(ctx context.Context, tx *sql.Tx, itemID, tag, operation s
 	if c.MutationID, err = randomID(); err != nil {
 		return c, err
 	}
-	c.ItemID, c.Tag, c.Operation, c.ObservedAddIDs, c.CreatedAt = itemID, tag, operation, observed, time.Now().UTC()
+	c.TargetType, c.ItemID, c.Tag, c.Operation, c.ObservedAddIDs, c.CreatedAt = targetType, itemID, value, operation, observed, time.Now().UTC()
 	encoded, err := json.Marshal(observed)
 	if err != nil {
 		return c, err
 	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO replication_changes(mutation_id,origin_id,sequence,item_id,tag,operation,observed_add_ids,created_at) VALUES(?,?,?,?,?,?,?,?)`, c.MutationID, c.OriginID, c.Sequence, itemID, tag, operation, string(encoded), c.CreatedAt.Format(time.RFC3339Nano))
+	_, err = tx.ExecContext(ctx, `INSERT INTO replication_changes(mutation_id,origin_id,sequence,item_id,tag,operation,observed_add_ids,created_at,target_type) VALUES(?,?,?,?,?,?,?,?,?)`, c.MutationID, c.OriginID, c.Sequence, itemID, value, operation, string(encoded), c.CreatedAt.Format(time.RFC3339Nano), targetType)
 	return c, err
 }
 
@@ -344,8 +375,15 @@ func (s *SQLiteStore) ApplyRemoteChangesAndCursors(ctx context.Context, peerID s
 
 func applyRemoteChangesTx(ctx context.Context, tx *sql.Tx, changes []TagChange) error {
 	for _, c := range changes {
-		if c.MutationID == "" || c.OriginID == "" || c.Sequence == 0 || c.ItemID == "" || strings.TrimSpace(c.Tag) == "" || (c.Operation != "ADD" && c.Operation != "REMOVE") {
-			return fmt.Errorf("invalid tag change")
+		if c.TargetType == "" {
+			c.TargetType = "tag"
+		}
+		validOperation := c.Operation == "ADD" || c.Operation == "REMOVE"
+		if c.TargetType == "comment" {
+			validOperation = validOperation || c.Operation == "EDIT"
+		}
+		if c.MutationID == "" || c.OriginID == "" || c.Sequence == 0 || c.ItemID == "" || (c.TargetType == "tag" && strings.TrimSpace(c.Tag) == "") || (c.TargetType != "tag" && c.TargetType != "comment") || !validOperation {
+			return fmt.Errorf("invalid annotation change")
 		}
 		var duplicate int
 		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM replication_changes WHERE mutation_id=?`, c.MutationID).Scan(&duplicate); err != nil {
@@ -369,8 +407,14 @@ func applyRemoteChangesTx(ctx context.Context, tx *sql.Tx, changes []TagChange) 
 		if created.IsZero() {
 			created = time.Now().UTC()
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO replication_changes(mutation_id,origin_id,sequence,item_id,tag,operation,observed_add_ids,created_at) VALUES(?,?,?,?,?,?,?,?)`, c.MutationID, c.OriginID, c.Sequence, c.ItemID, c.Tag, c.Operation, string(observed), created.UTC().Format(time.RFC3339Nano)); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO replication_changes(mutation_id,origin_id,sequence,item_id,tag,operation,observed_add_ids,created_at,target_type) VALUES(?,?,?,?,?,?,?,?,?)`, c.MutationID, c.OriginID, c.Sequence, c.ItemID, c.Tag, c.Operation, string(observed), created.UTC().Format(time.RFC3339Nano), c.TargetType); err != nil {
 			return err
+		}
+		if c.TargetType == "comment" {
+			if err := applyCommentChangeTx(ctx, tx, c, created.UTC()); err != nil {
+				return err
+			}
+			continue
 		}
 		if c.Operation == "ADD" {
 			if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO tag_adds(add_id,item_id,tag) VALUES(?,?,?)`, c.MutationID, c.ItemID, c.Tag); err != nil {
