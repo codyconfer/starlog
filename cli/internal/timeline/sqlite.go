@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -157,6 +158,23 @@ func (s *SQLiteStore) writeItems(ctx context.Context, items []Item, replaceTags 
 		}
 	}
 	return tx.Commit()
+}
+
+// ActionTarget looks up the server's own copy of the target without local tags.
+func (s *SQLiteStore) ActionTarget(ctx context.Context, id string) (Item, error) {
+	var payload []byte
+	if err := s.db.QueryRowContext(ctx, `SELECT payload FROM timeline_items WHERE id = ?`, id).Scan(&payload); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return Item{}, ErrItemNotFound
+		}
+		return Item{}, err
+	}
+	var item Item
+	if err := json.Unmarshal(payload, &item); err != nil {
+		return Item{}, err
+	}
+	item.Tags = nil
+	return item, nil
 }
 
 func (s *SQLiteStore) Read(ctx context.Context, from, to time.Time) ([]Item, error) {

@@ -17,6 +17,8 @@ type Config struct {
 	SyncIntervalSeconds int    `json:"sync_interval_seconds"`
 	Address             string `json:"address"`
 	Token               string `json:"token"`
+	ActionToken         string `json:"action_token"`
+	GoogleTasksListID   string `json:"google_tasks_list_id"`
 	GitHubToken         string `json:"github_token"`
 	GitHubUser          string `json:"github_user"`
 }

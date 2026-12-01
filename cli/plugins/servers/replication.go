@@ -32,16 +32,20 @@ func isProtobuf(value string) bool {
 	return err == nil && media == protobufType
 }
 
-// ReplicationHTTP serves a bounded snapshot of the locally stored timeline.
+// ReplicationHTTP serves timeline replication and optional connector actions.
+// Serve action routes only on an HTTP/3 listener with QUIC 0-RTT disabled.
 type ReplicationHTTP struct {
-	Store *timeline.SQLiteStore
-	Token string
+	Store       *timeline.SQLiteStore
+	Registry    *timeline.Registry
+	Token       string
+	ActionToken string
 }
 
 func (s ReplicationHTTP) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST "+replicationPath, s.getTimeline)
 	mux.HandleFunc("POST "+changesReplicationPath, s.syncChanges)
+	s.registerActionRoutes(mux)
 	return mux
 }
 

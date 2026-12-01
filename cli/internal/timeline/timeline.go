@@ -22,7 +22,10 @@ type Connector interface {
 	ID() string
 	Fetch(context.Context, time.Time, time.Time) ([]Item, error)
 }
-type Registry struct{ connectors []Connector }
+type Registry struct {
+	connectors []Connector
+	actions    []registeredAction
+}
 
 func (r *Registry) Register(c Connector) error {
 	if c == nil || c.ID() == "" {
@@ -32,6 +35,9 @@ func (r *Registry) Register(c Connector) error {
 		if e.ID() == c.ID() {
 			return fmt.Errorf("connector %q already registered", c.ID())
 		}
+	}
+	if err := r.registerActions(c); err != nil {
+		return err
 	}
 	r.connectors = append(r.connectors, c)
 	return nil

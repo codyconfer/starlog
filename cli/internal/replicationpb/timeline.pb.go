@@ -584,6 +584,251 @@ func (x *SyncChangesResponse) GetChanges() []*TagChange {
 	return nil
 }
 
+type ConnectorAction struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	ConnectorId string                 `protobuf:"bytes,1,opt,name=connector_id,json=connectorId,proto3" json:"connector_id,omitempty"`
+	ActionId    string                 `protobuf:"bytes,2,opt,name=action_id,json=actionId,proto3" json:"action_id,omitempty"`
+	Label       string                 `protobuf:"bytes,3,opt,name=label,proto3" json:"label,omitempty"`
+	// The target timeline item's kind. Its source must match connector_id.
+	Kind          string `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectorAction) Reset() {
+	*x = ConnectorAction{}
+	mi := &file_starlog_v1_timeline_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorAction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorAction) ProtoMessage() {}
+
+func (x *ConnectorAction) ProtoReflect() protoreflect.Message {
+	mi := &file_starlog_v1_timeline_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorAction.ProtoReflect.Descriptor instead.
+func (*ConnectorAction) Descriptor() ([]byte, []int) {
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ConnectorAction) GetConnectorId() string {
+	if x != nil {
+		return x.ConnectorId
+	}
+	return ""
+}
+
+func (x *ConnectorAction) GetActionId() string {
+	if x != nil {
+		return x.ActionId
+	}
+	return ""
+}
+
+func (x *ConnectorAction) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *ConnectorAction) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+type ListActionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListActionsRequest) Reset() {
+	*x = ListActionsRequest{}
+	mi := &file_starlog_v1_timeline_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListActionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListActionsRequest) ProtoMessage() {}
+
+func (x *ListActionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_starlog_v1_timeline_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListActionsRequest.ProtoReflect.Descriptor instead.
+func (*ListActionsRequest) Descriptor() ([]byte, []int) {
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{8}
+}
+
+type ListActionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Actions       []*ConnectorAction     `protobuf:"bytes,1,rep,name=actions,proto3" json:"actions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListActionsResponse) Reset() {
+	*x = ListActionsResponse{}
+	mi := &file_starlog_v1_timeline_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListActionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListActionsResponse) ProtoMessage() {}
+
+func (x *ListActionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_starlog_v1_timeline_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListActionsResponse.ProtoReflect.Descriptor instead.
+func (*ListActionsResponse) Descriptor() ([]byte, []int) {
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ListActionsResponse) GetActions() []*ConnectorAction {
+	if x != nil {
+		return x.Actions
+	}
+	return nil
+}
+
+type InvokeActionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ConnectorId   string                 `protobuf:"bytes,1,opt,name=connector_id,json=connectorId,proto3" json:"connector_id,omitempty"`
+	ActionId      string                 `protobuf:"bytes,2,opt,name=action_id,json=actionId,proto3" json:"action_id,omitempty"`
+	ItemId        string                 `protobuf:"bytes,3,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InvokeActionRequest) Reset() {
+	*x = InvokeActionRequest{}
+	mi := &file_starlog_v1_timeline_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InvokeActionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InvokeActionRequest) ProtoMessage() {}
+
+func (x *InvokeActionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_starlog_v1_timeline_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InvokeActionRequest.ProtoReflect.Descriptor instead.
+func (*InvokeActionRequest) Descriptor() ([]byte, []int) {
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *InvokeActionRequest) GetConnectorId() string {
+	if x != nil {
+		return x.ConnectorId
+	}
+	return ""
+}
+
+func (x *InvokeActionRequest) GetActionId() string {
+	if x != nil {
+		return x.ActionId
+	}
+	return ""
+}
+
+func (x *InvokeActionRequest) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+type InvokeActionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InvokeActionResponse) Reset() {
+	*x = InvokeActionResponse{}
+	mi := &file_starlog_v1_timeline_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InvokeActionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InvokeActionResponse) ProtoMessage() {}
+
+func (x *InvokeActionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_starlog_v1_timeline_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InvokeActionResponse.ProtoReflect.Descriptor instead.
+func (*InvokeActionResponse) Descriptor() ([]byte, []int) {
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{11}
+}
+
 var File_starlog_v1_timeline_proto protoreflect.FileDescriptor
 
 const file_starlog_v1_timeline_proto_rawDesc = "" +
@@ -636,7 +881,23 @@ const file_starlog_v1_timeline_proto_rawDesc = "" +
 	"\x10received_cursors\x18\x03 \x03(\v2\x18.starlog.v1.ChangeCursorR\x0freceivedCursors\"\x8b\x01\n" +
 	"\x13SyncChangesResponse\x12C\n" +
 	"\x10accepted_cursors\x18\x01 \x03(\v2\x18.starlog.v1.ChangeCursorR\x0facceptedCursors\x12/\n" +
-	"\achanges\x18\x02 \x03(\v2\x15.starlog.v1.TagChangeR\achanges2\xb5\x01\n" +
+	"\achanges\x18\x02 \x03(\v2\x15.starlog.v1.TagChangeR\achanges\"{\n" +
+	"\x0fConnectorAction\x12!\n" +
+	"\fconnector_id\x18\x01 \x01(\tR\vconnectorId\x12\x1b\n" +
+	"\taction_id\x18\x02 \x01(\tR\bactionId\x12\x14\n" +
+	"\x05label\x18\x03 \x01(\tR\x05label\x12\x12\n" +
+	"\x04kind\x18\x04 \x01(\tR\x04kind\"\x14\n" +
+	"\x12ListActionsRequest\"L\n" +
+	"\x13ListActionsResponse\x125\n" +
+	"\aactions\x18\x01 \x03(\v2\x1b.starlog.v1.ConnectorActionR\aactions\"n\n" +
+	"\x13InvokeActionRequest\x12!\n" +
+	"\fconnector_id\x18\x01 \x01(\tR\vconnectorId\x12\x1b\n" +
+	"\taction_id\x18\x02 \x01(\tR\bactionId\x12\x17\n" +
+	"\aitem_id\x18\x03 \x01(\tR\x06itemId\"\x16\n" +
+	"\x14InvokeActionResponse2\xb5\x01\n" +
+	"\x10ConnectorActions\x12N\n" +
+	"\vListActions\x12\x1e.starlog.v1.ListActionsRequest\x1a\x1f.starlog.v1.ListActionsResponse\x12Q\n" +
+	"\fInvokeAction\x12\x1f.starlog.v1.InvokeActionRequest\x1a .starlog.v1.InvokeActionResponse2\xb5\x01\n" +
 	"\x13TimelineReplication\x12N\n" +
 	"\vGetTimeline\x12\x1e.starlog.v1.GetTimelineRequest\x1a\x1f.starlog.v1.GetTimelineResponse\x12N\n" +
 	"\vSyncChanges\x12\x1e.starlog.v1.SyncChangesRequest\x1a\x1f.starlog.v1.SyncChangesResponseB;Z9github.com/codyconfer/starlog/gen/go/starlog/v1;starlogv1b\x06proto3"
@@ -654,7 +915,7 @@ func file_starlog_v1_timeline_proto_rawDescGZIP() []byte {
 }
 
 var file_starlog_v1_timeline_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_starlog_v1_timeline_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_starlog_v1_timeline_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_starlog_v1_timeline_proto_goTypes = []any{
 	(TagChange_Operation)(0),      // 0: starlog.v1.TagChange.Operation
 	(*TimelineItem)(nil),          // 1: starlog.v1.TimelineItem
@@ -664,30 +925,40 @@ var file_starlog_v1_timeline_proto_goTypes = []any{
 	(*ChangeCursor)(nil),          // 5: starlog.v1.ChangeCursor
 	(*SyncChangesRequest)(nil),    // 6: starlog.v1.SyncChangesRequest
 	(*SyncChangesResponse)(nil),   // 7: starlog.v1.SyncChangesResponse
-	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*ConnectorAction)(nil),       // 8: starlog.v1.ConnectorAction
+	(*ListActionsRequest)(nil),    // 9: starlog.v1.ListActionsRequest
+	(*ListActionsResponse)(nil),   // 10: starlog.v1.ListActionsResponse
+	(*InvokeActionRequest)(nil),   // 11: starlog.v1.InvokeActionRequest
+	(*InvokeActionResponse)(nil),  // 12: starlog.v1.InvokeActionResponse
+	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
 }
 var file_starlog_v1_timeline_proto_depIdxs = []int32{
-	8,  // 0: starlog.v1.TimelineItem.start_at:type_name -> google.protobuf.Timestamp
-	8,  // 1: starlog.v1.TimelineItem.end_at:type_name -> google.protobuf.Timestamp
-	8,  // 2: starlog.v1.TimelineItem.updated_at:type_name -> google.protobuf.Timestamp
-	8,  // 3: starlog.v1.GetTimelineRequest.from:type_name -> google.protobuf.Timestamp
-	8,  // 4: starlog.v1.GetTimelineRequest.to:type_name -> google.protobuf.Timestamp
+	13, // 0: starlog.v1.TimelineItem.start_at:type_name -> google.protobuf.Timestamp
+	13, // 1: starlog.v1.TimelineItem.end_at:type_name -> google.protobuf.Timestamp
+	13, // 2: starlog.v1.TimelineItem.updated_at:type_name -> google.protobuf.Timestamp
+	13, // 3: starlog.v1.GetTimelineRequest.from:type_name -> google.protobuf.Timestamp
+	13, // 4: starlog.v1.GetTimelineRequest.to:type_name -> google.protobuf.Timestamp
 	1,  // 5: starlog.v1.GetTimelineResponse.items:type_name -> starlog.v1.TimelineItem
 	0,  // 6: starlog.v1.TagChange.operation:type_name -> starlog.v1.TagChange.Operation
-	8,  // 7: starlog.v1.TagChange.created_at:type_name -> google.protobuf.Timestamp
+	13, // 7: starlog.v1.TagChange.created_at:type_name -> google.protobuf.Timestamp
 	4,  // 8: starlog.v1.SyncChangesRequest.changes:type_name -> starlog.v1.TagChange
 	5,  // 9: starlog.v1.SyncChangesRequest.received_cursors:type_name -> starlog.v1.ChangeCursor
 	5,  // 10: starlog.v1.SyncChangesResponse.accepted_cursors:type_name -> starlog.v1.ChangeCursor
 	4,  // 11: starlog.v1.SyncChangesResponse.changes:type_name -> starlog.v1.TagChange
-	2,  // 12: starlog.v1.TimelineReplication.GetTimeline:input_type -> starlog.v1.GetTimelineRequest
-	6,  // 13: starlog.v1.TimelineReplication.SyncChanges:input_type -> starlog.v1.SyncChangesRequest
-	3,  // 14: starlog.v1.TimelineReplication.GetTimeline:output_type -> starlog.v1.GetTimelineResponse
-	7,  // 15: starlog.v1.TimelineReplication.SyncChanges:output_type -> starlog.v1.SyncChangesResponse
-	14, // [14:16] is the sub-list for method output_type
-	12, // [12:14] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	8,  // 12: starlog.v1.ListActionsResponse.actions:type_name -> starlog.v1.ConnectorAction
+	9,  // 13: starlog.v1.ConnectorActions.ListActions:input_type -> starlog.v1.ListActionsRequest
+	11, // 14: starlog.v1.ConnectorActions.InvokeAction:input_type -> starlog.v1.InvokeActionRequest
+	2,  // 15: starlog.v1.TimelineReplication.GetTimeline:input_type -> starlog.v1.GetTimelineRequest
+	6,  // 16: starlog.v1.TimelineReplication.SyncChanges:input_type -> starlog.v1.SyncChangesRequest
+	10, // 17: starlog.v1.ConnectorActions.ListActions:output_type -> starlog.v1.ListActionsResponse
+	12, // 18: starlog.v1.ConnectorActions.InvokeAction:output_type -> starlog.v1.InvokeActionResponse
+	3,  // 19: starlog.v1.TimelineReplication.GetTimeline:output_type -> starlog.v1.GetTimelineResponse
+	7,  // 20: starlog.v1.TimelineReplication.SyncChanges:output_type -> starlog.v1.SyncChangesResponse
+	17, // [17:21] is the sub-list for method output_type
+	13, // [13:17] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_starlog_v1_timeline_proto_init() }
@@ -701,9 +972,9 @@ func file_starlog_v1_timeline_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_starlog_v1_timeline_proto_rawDesc), len(file_starlog_v1_timeline_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   7,
+			NumMessages:   12,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   2,
 		},
 		GoTypes:           file_starlog_v1_timeline_proto_goTypes,
 		DependencyIndexes: file_starlog_v1_timeline_proto_depIdxs,

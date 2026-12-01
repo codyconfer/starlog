@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/quic-go/quic-go"
 	"github.com/quic-go/quic-go/http3"
 )
 
@@ -30,6 +31,8 @@ func newReplicationServer(addr, certFile, keyFile, token string) (*replicationSe
 		Addr:        addr,
 		TLSConfig:   &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS13},
 		IdleTimeout: 30 * time.Second,
+		// HTTP/3 defaults to allowing replayable early data when QUICConfig is nil.
+		QUICConfig: &quic.Config{Allow0RTT: false},
 	}}, nil
 }
 

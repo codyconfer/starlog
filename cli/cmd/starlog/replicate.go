@@ -36,20 +36,9 @@ func replicateCommand(args []string) error {
 	if cfg.Token == "" {
 		return fmt.Errorf("set token in the Starlog config before replicating")
 	}
-	var tlsConfig *tls.Config
-	if *ca != "" {
-		pem, err := os.ReadFile(*ca)
-		if err != nil {
-			return err
-		}
-		roots, err := x509.SystemCertPool()
-		if err != nil {
-			return err
-		}
-		if !roots.AppendCertsFromPEM(pem) {
-			return fmt.Errorf("no certificate found in %s", *ca)
-		}
-		tlsConfig = &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS13}
+	tlsConfig, err := quicClientTLS(*ca)
+	if err != nil {
+		return err
 	}
 	store, err := openStore(cfg.DatabasePath)
 	if err != nil {
@@ -63,4 +52,22 @@ func replicateCommand(args []string) error {
 	}
 	now := time.Now()
 	return servers.Replicate(ctx, flags.Arg(0), cfg.Token, now.Add(-time.Duration(*days)*24*time.Hour), now, store, tlsConfig)
+}
+
+func quicClientTLS(ca string) (*tls.Config, error) {
+	if ca == "" {
+		return nil, nil
+	}
+	pem, err := os.ReadFile(ca)
+	if err != nil {
+		return nil, err
+	}
+	roots, err := x509.SystemCertPool()
+	if err != nil {
+		return nil, err
+	}
+	if !roots.AppendCertsFromPEM(pem) {
+		return nil, fmt.Errorf("no certificate found in %s", ca)
+	}
+	return &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS13}, nil
 }

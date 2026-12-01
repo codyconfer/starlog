@@ -34,6 +34,12 @@ An item can include `search_keyword`, a short type prefix such as `pr` for a pul
 
 Publish the same envelope on a configured topic, e.g. `starlog/v1/connectors/google-calendar/timeline`. Payload encoding is UTF-8 JSON. Host sends a request envelope containing `request_id`, `from`, and `to` to a configured request topic; connector replies with `request_id`, `schema_version`, and `items` on the configured reply topic. Correlate replies, enforce deadlines, and treat retained/stale responses as invalid unless explicitly designed for streaming. Broker auth/TLS and topic ACLs are deployment configuration.
 
+## Client-invoked actions
+
+A Go connector adapter can implement `timeline.ActionConnector` to declare item-scoped actions via `Actions() []timeline.Action`. The host registers them at startup. Each action supplies a stable ID, display label, matching item kind, and a context-aware handler. The target's source must be the connector's ID. The handler receives a server-stored item and may run concurrently with fetches and other invocations. Prefer operations that set a state, such as marking a task complete, rather than toggling it.
+
+Clients discover and invoke registered actions via the [HTTP/3 protobuf API](../../../proto/README.md). The HTTP JSON and MQTT connector envelopes remain fetch-only. An adapter for a remote service can implement a handler that forwards to a trusted provider; remote payloads cannot register executable handlers.
+
 ## Compatibility and security
 
 Version the envelope independently of connector versions. Validate size, required fields, timestamps and IDs at ingress. Use TLS (HTTPS/MQTTS), least-privilege credentials, allowlisted endpoints/topics, and redact secrets/errors in logs. A remote connector cannot be trusted to supply safe terminal text; strip/control-sanitize before rendering.

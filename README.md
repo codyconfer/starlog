@@ -46,6 +46,20 @@ The address must match the certificate. Omit `-ca` if the certificate is already
 
 By default, `replicate` pulls a bounded snapshot of the server's stored timeline. It upserts entries by ID and replaces their local tags; it does not push edits or delete entries missing from a snapshot. The `-changes` mode instead exchanges incremental tag additions/removals in both directions, retaining per-peer cursors in the local database. It does not replicate timeline item fields or deletions. For a new replica, pull the initial snapshot before making local tag edits; later snapshot pulls can still replace local tags.
 
+## Run connector actions over QUIC
+
+To enable actions, set a separate, random `action_token` in the server and authorized clients' JSON configs. It must differ from the replication `token`. Share it only with clients you trust to run every registered action against the server's timeline; there are no per-user or per-action permissions.
+
+For Google Tasks, enable the Google Tasks API and set `google_tasks_list_id` on the server to a task list ID (or `@default`). Start `serve` as above with `STARLOG_GOOGLE_TASKS_ACCESS_TOKEN` set in the **server's** environment. Use a Google OAuth access token with the `https://www.googleapis.com/auth/tasks` scope. Starlog does not acquire or renew this token; restart with a fresh one when it expires. Clients never need the Google credential.
+
+```sh
+# Use the exact item ID from a replicated timeline snapshot.
+go run ./cmd/starlog actions list -ca root.pem https://127.0.0.1:8766
+go run ./cmd/starlog actions invoke -ca root.pem https://127.0.0.1:8766 google-tasks complete "$item_id"
+```
+
+Completion updates Google Tasks. Replicated snapshots reflect the new status after the next successful server sync; set `sync_interval_seconds` for periodic updates. The server imports tasks updated within its sync window (currently two days back). If the client reports an unknown outcome, check the task in Google before trying again; invocation is not retried automatically.
+
 ## Encrypted local database
 
 Timeline databases are encrypted with SQLCipher 4 and a random 256-bit key stored in the operating system credential store (macOS Keychain, Windows Credential Manager, or Linux Secret Service). Starlog fails closed if the keychain is unavailable; it never writes the key to a plaintext fallback. On headless Linux, configure a usable Secret Service before running `starlog` or `serve`. The keychain entry is associated with the database's absolute path, so moving a database requires its original key to be made available at the new path. Keep the keychain entry with encrypted backups; losing the key makes them unrecoverable.

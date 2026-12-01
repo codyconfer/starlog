@@ -19,12 +19,21 @@ func main() {
 	days := flag.Int("days", 3, "show timeline entries from the last N days")
 	flag.Parse()
 	args := flag.Args()
-	if len(args) > 0 && args[0] == "replicate" {
-		if err := replicateCommand(args[1:]); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+	if len(args) > 0 {
+		var command func([]string) error
+		switch args[0] {
+		case "replicate":
+			command = replicateCommand
+		case "actions":
+			command = actionsCommand
 		}
-		return
+		if command != nil {
+			if err := command(args[1:]); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			return
+		}
 	}
 	if len(args) > 0 && strings.EqualFold(args[0], "tag") {
 		if len(args) < 2 {

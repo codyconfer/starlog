@@ -77,6 +77,34 @@ message SyncChangesResponse {
   repeated TagChange changes = 2;
 }
 
+message ConnectorAction {
+  string connector_id = 1;
+  string action_id = 2;
+  string label = 3;
+  // The target timeline item's kind. Its source must match connector_id.
+  string kind = 4;
+}
+
+message ListActionsRequest {}
+
+message ListActionsResponse {
+  repeated ConnectorAction actions = 1;
+}
+
+message InvokeActionRequest {
+  string connector_id = 1;
+  string action_id = 2;
+  string item_id = 3;
+}
+
+message InvokeActionResponse {}
+
+// ConnectorActions is served over HTTP/3 using a separate action credential.
+service ConnectorActions {
+  rpc ListActions(ListActionsRequest) returns (ListActionsResponse);
+  rpc InvokeAction(InvokeActionRequest) returns (InvokeActionResponse);
+}
+
 // TimelineReplication is served as unary binary protobuf over HTTP/3.
 service TimelineReplication {
   rpc GetTimeline(GetTimelineRequest) returns (GetTimelineResponse);

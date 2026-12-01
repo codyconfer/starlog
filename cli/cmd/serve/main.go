@@ -38,7 +38,21 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
+	if cfg.ActionToken != "" && cfg.ActionToken == cfg.Token {
+		fmt.Fprintln(os.Stderr, "action_token must differ from the replication token")
+		os.Exit(2)
+	}
 	registry := connectors.DemoRegistry(time.Now())
+	if cfg.GoogleTasksListID != "" {
+		google, err := connectors.NewGoogleTasks(cfg.GoogleTasksListID, os.Getenv("STARLOG_GOOGLE_TASKS_ACCESS_TOKEN"))
+		if err == nil {
+			err = registry.Register(google)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+	}
 	storePath := cfg.DatabasePath
 	if storePath == "" {
 		dir, err := os.UserConfigDir()
@@ -111,7 +125,7 @@ func main() {
 		start(srv.ListenAndServe, srv.Shutdown, srv.Close)
 	}
 	if quic != nil {
-		quic.Handler = servers.ReplicationHTTP{Store: store, Token: cfg.Token}.Handler()
+		quic.Handler = servers.ReplicationHTTP{Store: store, Registry: registry, Token: cfg.Token, ActionToken: cfg.ActionToken}.Handler()
 		start(quic.serve, quic.Shutdown, quic.Close)
 	}
 	var serveErr error
