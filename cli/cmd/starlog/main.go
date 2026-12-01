@@ -97,12 +97,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	views := make([]tui.View, 0, len(savedViews))
+	views := make([]tui.View, 0, len(savedViews)+1)
+	views = append(views, tui.View{Name: "Home"})
 	for _, v := range savedViews {
 		views = append(views, tui.View{Name: v.Name, Query: v.Query})
 	}
 	p := tea.NewProgram(tui.Home{
-		Items: uiItems, Width: 80, Views: views,
+		Items: uiItems, Width: 80, Views: views, ViewName: "Home",
 		SaveTags: func(id string, tags []string) error { return store.SetTags(context.Background(), id, tags) },
 		SaveView: func(name, query string) error {
 			return store.SaveView(context.Background(), timeline.View{Name: name, Query: query})
