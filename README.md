@@ -25,6 +25,12 @@ Avoid hard-coding optional client paths in root targets. To initialize all submo
 
 The existing Go CLI is the `cli` Nx project. Protobuf contracts live in `proto/` (see `proto/README.md`).
 
+## Filter the timeline
+
+In the CLI, press `/` and enter `pr:timeline` to find pull requests containing `timeline`, or `pr:` to show all pull requests. Prefixes and search text are case-insensitive. Connectors choose a keyword per item type (`pr`, `issue`, `event`, `task`, or `note` for the built-in items). Plain text searches across all types. Open `/` again to add a filter; items must match every submitted filter.
+
+Entries stored before keywords were added need to be refreshed or pulled again before they match a keyword filter.
+
 ## Replicate a timeline over QUIC
 
 Set the same `token` in the server and client JSON configs. Use `STARLOG_CONFIG` to select separate configs and set a different `database_path` for each when testing on one machine. From `cli/`:

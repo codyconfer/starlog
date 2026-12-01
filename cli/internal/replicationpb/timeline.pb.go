@@ -75,18 +75,20 @@ func (TagChange_Operation) EnumDescriptor() ([]byte, []int) {
 type TimelineItem struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Stable, globally unique, source-namespaced identifier.
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Source        string                 `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
-	Kind          string                 `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
-	Title         string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
-	StartAt       *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`
-	EndAt         *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=end_at,json=endAt,proto3" json:"end_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	Url           string                 `protobuf:"bytes,8,opt,name=url,proto3" json:"url,omitempty"`
-	Status        string                 `protobuf:"bytes,9,opt,name=status,proto3" json:"status,omitempty"`
-	People        []string               `protobuf:"bytes,10,rep,name=people,proto3" json:"people,omitempty"`
-	Detail        string                 `protobuf:"bytes,11,opt,name=detail,proto3" json:"detail,omitempty"`
-	Tags          []string               `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Source    string                 `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	Kind      string                 `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
+	Title     string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
+	StartAt   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`
+	EndAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=end_at,json=endAt,proto3" json:"end_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Url       string                 `protobuf:"bytes,8,opt,name=url,proto3" json:"url,omitempty"`
+	Status    string                 `protobuf:"bytes,9,opt,name=status,proto3" json:"status,omitempty"`
+	People    []string               `protobuf:"bytes,10,rep,name=people,proto3" json:"people,omitempty"`
+	Detail    string                 `protobuf:"bytes,11,opt,name=detail,proto3" json:"detail,omitempty"`
+	Tags      []string               `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty"`
+	// Optional connector-defined type prefix for searches, e.g. "pr".
+	SearchKeyword string `protobuf:"bytes,13,opt,name=search_keyword,json=searchKeyword,proto3" json:"search_keyword,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -203,6 +205,13 @@ func (x *TimelineItem) GetTags() []string {
 		return x.Tags
 	}
 	return nil
+}
+
+func (x *TimelineItem) GetSearchKeyword() string {
+	if x != nil {
+		return x.SearchKeyword
+	}
+	return ""
 }
 
 type GetTimelineRequest struct {
@@ -580,7 +589,7 @@ var File_starlog_v1_timeline_proto protoreflect.FileDescriptor
 const file_starlog_v1_timeline_proto_rawDesc = "" +
 	"\n" +
 	"\x19starlog/v1/timeline.proto\x12\n" +
-	"starlog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf3\x02\n" +
+	"starlog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9a\x03\n" +
 	"\fTimelineItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x12\n" +
@@ -595,7 +604,8 @@ const file_starlog_v1_timeline_proto_rawDesc = "" +
 	"\x06people\x18\n" +
 	" \x03(\tR\x06people\x12\x16\n" +
 	"\x06detail\x18\v \x01(\tR\x06detail\x12\x12\n" +
-	"\x04tags\x18\f \x03(\tR\x04tags\"p\n" +
+	"\x04tags\x18\f \x03(\tR\x04tags\x12%\n" +
+	"\x0esearch_keyword\x18\r \x01(\tR\rsearchKeyword\"p\n" +
 	"\x12GetTimelineRequest\x12.\n" +
 	"\x04from\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
 	"\x02to\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\"E\n" +

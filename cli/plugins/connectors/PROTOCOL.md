@@ -13,6 +13,7 @@ Starlog calls the configured plugin's `GET /v1/timeline?from=<RFC3339>&to=<RFC33
     "id": "google-calendar:primary/evt_123",
     "source": "google-calendar",
     "kind": "event",
+    "search_keyword": "event",
     "title": "Product sync",
     "start_at": "2026-11-27T09:00:00-08:00",
     "end_at": "2026-11-27T09:30:00-08:00",
@@ -26,6 +27,8 @@ Starlog calls the configured plugin's `GET /v1/timeline?from=<RFC3339>&to=<RFC33
 ```
 
 Only `id`, `source`, `kind`, `title`, and `start_at` are required per item; timestamps are RFC3339 and optional fields may be omitted. IDs must be stable and namespaced. `schema_version` is required. Unknown fields should be ignored by consumers. Return non-2xx for failures; use a bounded response size and request timeout. The host must configure trusted endpoints and credentials explicitly; do not accept arbitrary URLs from plugin payloads.
+
+An item can include `search_keyword`, a short type prefix such as `pr` for a pull request. Use a lowercase ASCII letter followed by zero or more lowercase ASCII letters, digits, underscores, or hyphens. A connector emitting several item types can assign each type its own keyword. In the CLI, `event:sync` matches only items with the `event` keyword whose searchable text contains `sync`; `event:` matches all items with that keyword. Items without a keyword still appear in plain-text searches.
 
 ## MQTT
 

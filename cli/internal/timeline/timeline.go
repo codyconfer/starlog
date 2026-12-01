@@ -15,6 +15,8 @@ type Item struct {
 	People                  []string
 	Tags                    []string
 	Detail                  string
+	// SearchKeyword is the optional connector-defined type prefix, e.g. "pr".
+	SearchKeyword string `json:"search_keyword,omitempty"`
 }
 type Connector interface {
 	ID() string

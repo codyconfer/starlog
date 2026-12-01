@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"regexp"
 	"strings"
 	"time"
 
@@ -11,6 +12,7 @@ type View struct{ Name, Query string }
 
 type Item struct {
 	ID, Source, Kind, Title, Detail string
+	SearchKeyword                   string
 	Tags                            []string
 	StartAt                         time.Time
 }
@@ -35,6 +37,53 @@ type Home struct {
 
 func (m Home) Init() tea.Cmd { return nil }
 
+var keywordPattern = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
+
+type queryFilter struct {
+	keyword string
+	text    string
+}
+
+func parseFilter(raw string) queryFilter {
+	text := strings.ToLower(strings.TrimSpace(raw))
+	prefix, rest, found := strings.Cut(text, ":")
+	if found && keywordPattern.MatchString(prefix) {
+		return queryFilter{keyword: prefix, text: strings.TrimSpace(rest)}
+	}
+	return queryFilter{text: text}
+}
+
+func (m Home) visibleItemIndices() []int {
+	var filters []queryFilter
+	for _, raw := range append(strings.Split(m.SubmittedQuery, "\n"), m.Query) {
+		if filter := parseFilter(raw); filter != (queryFilter{}) {
+			filters = append(filters, filter)
+		}
+	}
+	visible := make([]int, 0, len(m.Items))
+items:
+	for i, item := range m.Items {
+		if len(filters) > 0 {
+			text := strings.ToLower(item.Title + " " + item.Detail + " " + item.Source + " " + item.Kind)
+			for _, filter := range filters {
+				if (filter.keyword != "" && !strings.EqualFold(filter.keyword, item.SearchKeyword)) || !strings.Contains(text, filter.text) {
+					continue items
+				}
+			}
+		}
+		visible = append(visible, i)
+	}
+	return visible
+}
+
+func (m *Home) selectedItem() *Item {
+	visible := m.visibleItemIndices()
+	if m.Cursor < 0 || m.Cursor >= len(visible) {
+		return nil
+	}
+	return &m.Items[visible[m.Cursor]]
+}
+
 func (m *Home) switchView(delta int) {
 	idx := -1
 	for i, view := range m.Views {
@@ -45,8 +94,8 @@ func (m *Home) switchView(delta int) {
 	}
 	idx = (idx + delta + len(m.Views)) % len(m.Views)
 	m.ViewName = m.Views[idx].Name
-	m.Query = m.Views[idx].Query
-	m.SubmittedQuery = m.Query
+	m.Query = ""
+	m.SubmittedQuery = m.Views[idx].Query
 	m.Cursor = 0
 }
 
@@ -56,15 +105,15 @@ func (m *Home) updateTagEdit(msg tea.KeyMsg) {
 		m.EditingTags = false
 		m.TagInput = ""
 	case "enter":
-		if m.Cursor >= 0 && m.Cursor < len(m.Items) && m.SaveTags != nil {
+		if item := m.selectedItem(); item != nil && m.SaveTags != nil {
 			tags := []string{}
 			for _, tag := range strings.Split(m.TagInput, ",") {
 				if tag = strings.TrimSpace(tag); tag != "" {
 					tags = append(tags, tag)
 				}
 			}
-			if m.SaveTags(m.Items[m.Cursor].ID, tags) == nil {
-				m.Items[m.Cursor].Tags = tags
+			if m.SaveTags(item.ID, tags) == nil {
+				item.Tags = tags
 			}
 		}
 		m.EditingTags = false
@@ -101,6 +150,7 @@ func (m *Home) updateFilterSelection(msg tea.KeyMsg) {
 			}
 		}
 		m.SelectingFilter = false
+		m.Cursor = 0
 	}
 }
 
@@ -168,6 +218,7 @@ func (m *Home) updateNavigation(msg tea.KeyMsg) tea.Cmd {
 	case "ctrl+u":
 		m.Query = ""
 		m.SubmittedQuery = ""
+		m.Cursor = 0
 	case "s":
 		if m.SubmittedQuery != "" {
 			m.SavingView = true
@@ -184,7 +235,7 @@ func (m *Home) updateNavigation(msg tea.KeyMsg) tea.Cmd {
 			m.switchView(-1)
 		}
 	case "down":
-		if m.Cursor < len(m.Items)-1 {
+		if m.Cursor < len(m.visibleItemIndices())-1 {
 			m.Cursor++
 		}
 	case "up":
@@ -208,13 +259,16 @@ func (m Home) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.updateFilterSelection(msg)
 			return m, nil
 		}
-		if msg.String() == "t" && m.Cursor >= 0 && m.Cursor < len(m.Items) {
-			m.EditingTags = true
-			m.TagInput = strings.Join(m.Items[m.Cursor].Tags, ", ")
-			return m, nil
-		}
 		if m.QueryActive {
-			return m, m.updateQueryInput(msg)
+			cmd := m.updateQueryInput(msg)
+			return m, cmd
+		}
+		if msg.String() == "t" {
+			if item := m.selectedItem(); item != nil {
+				m.EditingTags = true
+				m.TagInput = strings.Join(item.Tags, ", ")
+			}
+			return m, nil
 		}
 		return m, m.updateNavigation(msg)
 	}

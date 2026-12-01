@@ -21,6 +21,8 @@ message TimelineItem {
   repeated string people = 10;
   string detail = 11;
   repeated string tags = 12;
+  // Optional connector-defined type prefix for searches, e.g. "pr".
+  string search_keyword = 13;
 }
 
 message GetTimelineRequest {

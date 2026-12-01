@@ -32,7 +32,7 @@ func TestReplicationHTTP3(t *testing.T) {
 	from := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	to := from.Add(time.Second)
 	end := from.Add(time.Minute)
-	item := timeline.Item{ID: "test:1", Source: "test", Title: "example", StartAt: from.Add(time.Nanosecond), EndAt: &end, UpdatedAt: &end, People: []string{"person"}, Tags: []string{"tag"}, Detail: "details"}
+	item := timeline.Item{ID: "test:1", Source: "test", SearchKeyword: "pr", Title: "example", StartAt: from.Add(time.Nanosecond), EndAt: &end, UpdatedAt: &end, People: []string{"person"}, Tags: []string{"tag"}, Detail: "details"}
 	seed := []timeline.Item{item, {ID: "excluded", StartAt: to}, {ID: "before", StartAt: from.Add(-time.Nanosecond)}}
 	if err := src.Upsert(ctx, seed); err != nil {
 		t.Fatal(err)

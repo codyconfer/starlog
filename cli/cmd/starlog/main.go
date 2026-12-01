@@ -90,7 +90,7 @@ func main() {
 	}
 	uiItems := make([]tui.Item, 0, len(items))
 	for _, item := range items {
-		uiItems = append(uiItems, tui.Item{ID: item.ID, Source: item.Source, Kind: item.Kind, Title: item.Title, Detail: item.Detail, StartAt: item.StartAt, Tags: item.Tags})
+		uiItems = append(uiItems, tui.Item{ID: item.ID, Source: item.Source, Kind: item.Kind, SearchKeyword: item.SearchKeyword, Title: item.Title, Detail: item.Detail, StartAt: item.StartAt, Tags: item.Tags})
 	}
 	savedViews, err := store.Views(context.Background())
 	if err != nil {

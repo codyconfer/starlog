@@ -184,7 +184,7 @@ func (s ReplicationHTTP) getTimeline(w http.ResponseWriter, r *http.Request) {
 	}
 	response := &pb.GetTimelineResponse{Items: make([]*pb.TimelineItem, 0, len(items))}
 	for _, item := range items {
-		v := &pb.TimelineItem{Id: item.ID, Source: item.Source, Kind: item.Kind, Title: item.Title, StartAt: timestamppb.New(item.StartAt), Url: item.URL, Status: item.Status, People: item.People, Detail: item.Detail, Tags: item.Tags}
+		v := &pb.TimelineItem{Id: item.ID, Source: item.Source, Kind: item.Kind, Title: item.Title, StartAt: timestamppb.New(item.StartAt), Url: item.URL, Status: item.Status, People: item.People, Detail: item.Detail, Tags: item.Tags, SearchKeyword: item.SearchKeyword}
 		if item.EndAt != nil {
 			v.EndAt = timestamppb.New(*item.EndAt)
 		}

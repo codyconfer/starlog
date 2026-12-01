@@ -82,7 +82,7 @@ func decodeItem(v *pb.TimelineItem, from, to time.Time) (timeline.Item, error) {
 	if start.Before(from) || !start.Before(to) {
 		return timeline.Item{}, fmt.Errorf("snapshot item is outside requested range")
 	}
-	item := timeline.Item{ID: v.Id, Source: v.Source, Kind: v.Kind, Title: v.Title, StartAt: start, URL: v.Url, Status: v.Status, People: v.People, Detail: v.Detail, Tags: v.Tags}
+	item := timeline.Item{ID: v.Id, Source: v.Source, Kind: v.Kind, Title: v.Title, StartAt: start, URL: v.Url, Status: v.Status, People: v.People, Detail: v.Detail, Tags: v.Tags, SearchKeyword: v.SearchKeyword}
 	for _, field := range []struct {
 		ts     *timestamppb.Timestamp
 		target **time.Time

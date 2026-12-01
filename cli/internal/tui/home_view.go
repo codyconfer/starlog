@@ -39,32 +39,16 @@ func (m Home) View() string {
 	palette := theme.Palette{Accent: lipgloss.Color("99"), Border: lipgloss.Color("99"), Muted: lipgloss.Color("241"), Text: lipgloss.Color("255"), Selected: lipgloss.Color("99"), Success: lipgloss.Color("42"), Warning: lipgloss.Color("214"), Failure: lipgloss.Color("196"), Info: lipgloss.Color("99"), Series2: lipgloss.Color("75"), Series3: lipgloss.Color("177"), Bg: base.Bg}
 	scope := &ui.Scope{Theme: theme.New(palette)}
 	frame := layout.NewFrame(w).WithUI(scope)
-	visible := make([]Item, 0, len(m.Items))
-	for _, it := range m.Items {
-		text := strings.ToLower(it.Title + " " + it.Detail + " " + it.Source + " " + it.Kind)
-		matches := true
-		filters := append(strings.Split(m.SubmittedQuery, "\n"), m.Query)
-		for _, filter := range filters {
-			if filter == "" {
-				continue
-			}
-			if !strings.Contains(text, strings.ToLower(filter)) {
-				matches = false
-				break
-			}
-		}
-		if matches {
-			visible = append(visible, it)
-		}
-	}
+	visible := m.visibleItemIndices()
 	timelineRows := make([]string, 0, len(visible))
-	for i, it := range visible {
+	for i, index := range visible {
+		it := m.Items[index]
 		selected := i == m.Cursor
 		markerGlyph, rail := glyph.StatusMuted(), "│"
 		if i == m.Cursor {
 			markerGlyph, rail = glyph.StatusOK(), "┃"
 		}
-		if i == len(m.Items)-1 {
+		if i == len(visible)-1 {
 			rail = " "
 		}
 		accent := frame.Theme().Accent
