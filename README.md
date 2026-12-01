@@ -39,3 +39,9 @@ STARLOG_CONFIG=/path/to/client.json go run ./cmd/starlog replicate -changes -ca 
 The address must match the certificate. Omit `-ca` if the certificate is already trusted by the system. QUIC uses UDP; the existing `-http` listener is optional and independent.
 
 By default, `replicate` pulls a bounded snapshot of the server's stored timeline. It upserts entries by ID and replaces their local tags; it does not push edits or delete entries missing from a snapshot. The `-changes` mode instead exchanges incremental tag additions/removals in both directions, retaining per-peer cursors in the local database. It does not replicate timeline item fields or deletions. For a new replica, pull the initial snapshot before making local tag edits; later snapshot pulls can still replace local tags.
+
+## Encrypted local database
+
+Timeline databases are encrypted with SQLCipher 4 and a random 256-bit key stored in the operating system credential store (macOS Keychain, Windows Credential Manager, or Linux Secret Service). Starlog fails closed if the keychain is unavailable; it never writes the key to a plaintext fallback. On headless Linux, configure a usable Secret Service before running `starlog` or `serve`. The keychain entry is associated with the database's absolute path, so moving a database requires its original key to be made available at the new path. Keep the keychain entry with encrypted backups; losing the key makes them unrecoverable.
+
+On first open, an existing plaintext SQLite database is exported to an encrypted temporary database, verified, and installed in place. The old plaintext file is removed after successful verification; interrupted migrations can leave a `.plaintext.bak` file, which the next successful open removes. Filesystem/SSD wear-leveling means deleting the old file cannot guarantee physical erasure. Building the CLI now requires CGO and a C compiler because SQLCipher is bundled in the Go driver.

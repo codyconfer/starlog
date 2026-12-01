@@ -5,11 +5,29 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/go-keyring/keyring"
 )
+
+type testKeyProvider struct{ keys map[string][]byte }
+
+func (p *testKeyProvider) GetKey(path string) ([]byte, error) {
+	key, ok := p.keys[path]
+	if !ok {
+		return nil, keyring.ErrNotFound
+	}
+	return append([]byte(nil), key...), nil
+}
+
+func (p *testKeyProvider) SetKey(path string, key []byte) error {
+	p.keys[path] = append([]byte(nil), key...)
+	return nil
+}
 
 func openTestStore(t *testing.T) *SQLiteStore {
 	t.Helper()
-	s, err := OpenSQLite(filepath.Join(t.TempDir(), "timeline.db"))
+	path := filepath.Join(t.TempDir(), "timeline.db")
+	s, err := OpenSQLiteWithKeyProvider(path, &testKeyProvider{keys: map[string][]byte{}})
 	if err != nil {
 		t.Fatal(err)
 	}

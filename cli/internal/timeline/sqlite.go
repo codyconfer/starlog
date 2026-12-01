@@ -8,17 +8,25 @@ import (
 	"strings"
 	"time"
 
-	_ "modernc.org/sqlite"
+	_ "github.com/mutecomm/go-sqlcipher/v4"
 )
 
 type SQLiteStore struct{ db *sql.DB }
 
 func OpenSQLite(path string) (*SQLiteStore, error) {
-	db, err := sql.Open("sqlite", path)
+	return OpenSQLiteWithKeyProvider(path, osKeyProvider{})
+}
+
+func openSQLiteDB(path string) (*SQLiteStore, error) {
+	db, err := sql.Open("sqlite3", path)
 	if err != nil {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
+	if err := db.Ping(); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("open timeline database: %w", err)
+	}
 	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS timeline_items (id TEXT PRIMARY KEY, source TEXT NOT NULL, start_at TEXT NOT NULL, payload TEXT NOT NULL)`); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("initialize timeline database: %w", err)
