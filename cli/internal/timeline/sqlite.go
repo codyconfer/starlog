@@ -31,6 +31,10 @@ func OpenSQLite(path string) (*SQLiteStore, error) {
 		db.Close()
 		return nil, fmt.Errorf("initialize saved views: %w", err)
 	}
+	if err := initializeChangeTracking(db); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("initialize tag change tracking: %w", err)
+	}
 	return &SQLiteStore{db: db}, nil
 }
 func (s *SQLiteStore) Close() error { return s.db.Close() }
@@ -81,7 +85,7 @@ func (s *SQLiteStore) SetTags(ctx context.Context, itemID string, tags []string)
 		return err
 	}
 	defer tx.Rollback()
-	if err := replaceItemTags(ctx, tx, itemID, tags); err != nil {
+	if err := recordTagSet(ctx, tx, itemID, tags); err != nil {
 		return err
 	}
 	return tx.Commit()

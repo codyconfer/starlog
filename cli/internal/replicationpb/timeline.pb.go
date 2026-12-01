@@ -22,6 +22,55 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type TagChange_Operation int32
+
+const (
+	TagChange_OPERATION_UNSPECIFIED TagChange_Operation = 0
+	TagChange_ADD                   TagChange_Operation = 1
+	TagChange_REMOVE                TagChange_Operation = 2
+)
+
+// Enum value maps for TagChange_Operation.
+var (
+	TagChange_Operation_name = map[int32]string{
+		0: "OPERATION_UNSPECIFIED",
+		1: "ADD",
+		2: "REMOVE",
+	}
+	TagChange_Operation_value = map[string]int32{
+		"OPERATION_UNSPECIFIED": 0,
+		"ADD":                   1,
+		"REMOVE":                2,
+	}
+)
+
+func (x TagChange_Operation) Enum() *TagChange_Operation {
+	p := new(TagChange_Operation)
+	*p = x
+	return p
+}
+
+func (x TagChange_Operation) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TagChange_Operation) Descriptor() protoreflect.EnumDescriptor {
+	return file_starlog_v1_timeline_proto_enumTypes[0].Descriptor()
+}
+
+func (TagChange_Operation) Type() protoreflect.EnumType {
+	return &file_starlog_v1_timeline_proto_enumTypes[0]
+}
+
+func (x TagChange_Operation) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TagChange_Operation.Descriptor instead.
+func (TagChange_Operation) EnumDescriptor() ([]byte, []int) {
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{3, 0}
+}
+
 // TimelineItem is the language-neutral normalized representation of source activity.
 type TimelineItem struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -252,6 +301,280 @@ func (x *GetTimelineResponse) GetItems() []*TimelineItem {
 	return nil
 }
 
+// TagChange is an immutable tag operation. An add is identified by
+// mutation_id; a remove names the add mutation IDs it observed. This allows
+// concurrent additions/removals to merge without replacing a whole tag set.
+type TagChange struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	MutationId     string                 `protobuf:"bytes,1,opt,name=mutation_id,json=mutationId,proto3" json:"mutation_id,omitempty"`
+	OriginId       string                 `protobuf:"bytes,2,opt,name=origin_id,json=originId,proto3" json:"origin_id,omitempty"`
+	Sequence       uint64                 `protobuf:"varint,3,opt,name=sequence,proto3" json:"sequence,omitempty"`
+	ItemId         string                 `protobuf:"bytes,4,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	Tag            string                 `protobuf:"bytes,5,opt,name=tag,proto3" json:"tag,omitempty"`
+	Operation      TagChange_Operation    `protobuf:"varint,6,opt,name=operation,proto3,enum=starlog.v1.TagChange_Operation" json:"operation,omitempty"`
+	ObservedAddIds []string               `protobuf:"bytes,7,rep,name=observed_add_ids,json=observedAddIds,proto3" json:"observed_add_ids,omitempty"`
+	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *TagChange) Reset() {
+	*x = TagChange{}
+	mi := &file_starlog_v1_timeline_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TagChange) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TagChange) ProtoMessage() {}
+
+func (x *TagChange) ProtoReflect() protoreflect.Message {
+	mi := &file_starlog_v1_timeline_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TagChange.ProtoReflect.Descriptor instead.
+func (*TagChange) Descriptor() ([]byte, []int) {
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *TagChange) GetMutationId() string {
+	if x != nil {
+		return x.MutationId
+	}
+	return ""
+}
+
+func (x *TagChange) GetOriginId() string {
+	if x != nil {
+		return x.OriginId
+	}
+	return ""
+}
+
+func (x *TagChange) GetSequence() uint64 {
+	if x != nil {
+		return x.Sequence
+	}
+	return 0
+}
+
+func (x *TagChange) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *TagChange) GetTag() string {
+	if x != nil {
+		return x.Tag
+	}
+	return ""
+}
+
+func (x *TagChange) GetOperation() TagChange_Operation {
+	if x != nil {
+		return x.Operation
+	}
+	return TagChange_OPERATION_UNSPECIFIED
+}
+
+func (x *TagChange) GetObservedAddIds() []string {
+	if x != nil {
+		return x.ObservedAddIds
+	}
+	return nil
+}
+
+func (x *TagChange) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+// ChangeCursor is the highest contiguous sequence accepted/received from an
+// origin. Sequence numbers are local to origin_id and start at 1.
+type ChangeCursor struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OriginId      string                 `protobuf:"bytes,1,opt,name=origin_id,json=originId,proto3" json:"origin_id,omitempty"`
+	Sequence      uint64                 `protobuf:"varint,2,opt,name=sequence,proto3" json:"sequence,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangeCursor) Reset() {
+	*x = ChangeCursor{}
+	mi := &file_starlog_v1_timeline_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangeCursor) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangeCursor) ProtoMessage() {}
+
+func (x *ChangeCursor) ProtoReflect() protoreflect.Message {
+	mi := &file_starlog_v1_timeline_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangeCursor.ProtoReflect.Descriptor instead.
+func (*ChangeCursor) Descriptor() ([]byte, []int) {
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ChangeCursor) GetOriginId() string {
+	if x != nil {
+		return x.OriginId
+	}
+	return ""
+}
+
+func (x *ChangeCursor) GetSequence() uint64 {
+	if x != nil {
+		return x.Sequence
+	}
+	return 0
+}
+
+// SyncChangesRequest submits local changes and declares the highest remote
+// sequences already applied by the sender. Implementations must bound the
+// number and encoded size of changes per request.
+type SyncChangesRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	PeerId          string                 `protobuf:"bytes,1,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`
+	Changes         []*TagChange           `protobuf:"bytes,2,rep,name=changes,proto3" json:"changes,omitempty"`
+	ReceivedCursors []*ChangeCursor        `protobuf:"bytes,3,rep,name=received_cursors,json=receivedCursors,proto3" json:"received_cursors,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *SyncChangesRequest) Reset() {
+	*x = SyncChangesRequest{}
+	mi := &file_starlog_v1_timeline_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SyncChangesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SyncChangesRequest) ProtoMessage() {}
+
+func (x *SyncChangesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_starlog_v1_timeline_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SyncChangesRequest.ProtoReflect.Descriptor instead.
+func (*SyncChangesRequest) Descriptor() ([]byte, []int) {
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SyncChangesRequest) GetPeerId() string {
+	if x != nil {
+		return x.PeerId
+	}
+	return ""
+}
+
+func (x *SyncChangesRequest) GetChanges() []*TagChange {
+	if x != nil {
+		return x.Changes
+	}
+	return nil
+}
+
+func (x *SyncChangesRequest) GetReceivedCursors() []*ChangeCursor {
+	if x != nil {
+		return x.ReceivedCursors
+	}
+	return nil
+}
+
+// SyncChangesResponse acknowledges submitted changes by origin and returns
+// changes newer than the sender's received_cursors.
+type SyncChangesResponse struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	AcceptedCursors []*ChangeCursor        `protobuf:"bytes,1,rep,name=accepted_cursors,json=acceptedCursors,proto3" json:"accepted_cursors,omitempty"`
+	Changes         []*TagChange           `protobuf:"bytes,2,rep,name=changes,proto3" json:"changes,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *SyncChangesResponse) Reset() {
+	*x = SyncChangesResponse{}
+	mi := &file_starlog_v1_timeline_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SyncChangesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SyncChangesResponse) ProtoMessage() {}
+
+func (x *SyncChangesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_starlog_v1_timeline_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SyncChangesResponse.ProtoReflect.Descriptor instead.
+func (*SyncChangesResponse) Descriptor() ([]byte, []int) {
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *SyncChangesResponse) GetAcceptedCursors() []*ChangeCursor {
+	if x != nil {
+		return x.AcceptedCursors
+	}
+	return nil
+}
+
+func (x *SyncChangesResponse) GetChanges() []*TagChange {
+	if x != nil {
+		return x.Changes
+	}
+	return nil
+}
+
 var File_starlog_v1_timeline_proto protoreflect.FileDescriptor
 
 const file_starlog_v1_timeline_proto_rawDesc = "" +
@@ -277,9 +600,36 @@ const file_starlog_v1_timeline_proto_rawDesc = "" +
 	"\x04from\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
 	"\x02to\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\"E\n" +
 	"\x13GetTimelineResponse\x12.\n" +
-	"\x05items\x18\x01 \x03(\v2\x18.starlog.v1.TimelineItemR\x05items2e\n" +
+	"\x05items\x18\x01 \x03(\v2\x18.starlog.v1.TimelineItemR\x05items\"\xf1\x02\n" +
+	"\tTagChange\x12\x1f\n" +
+	"\vmutation_id\x18\x01 \x01(\tR\n" +
+	"mutationId\x12\x1b\n" +
+	"\torigin_id\x18\x02 \x01(\tR\boriginId\x12\x1a\n" +
+	"\bsequence\x18\x03 \x01(\x04R\bsequence\x12\x17\n" +
+	"\aitem_id\x18\x04 \x01(\tR\x06itemId\x12\x10\n" +
+	"\x03tag\x18\x05 \x01(\tR\x03tag\x12=\n" +
+	"\toperation\x18\x06 \x01(\x0e2\x1f.starlog.v1.TagChange.OperationR\toperation\x12(\n" +
+	"\x10observed_add_ids\x18\a \x03(\tR\x0eobservedAddIds\x129\n" +
+	"\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\";\n" +
+	"\tOperation\x12\x19\n" +
+	"\x15OPERATION_UNSPECIFIED\x10\x00\x12\a\n" +
+	"\x03ADD\x10\x01\x12\n" +
+	"\n" +
+	"\x06REMOVE\x10\x02\"G\n" +
+	"\fChangeCursor\x12\x1b\n" +
+	"\torigin_id\x18\x01 \x01(\tR\boriginId\x12\x1a\n" +
+	"\bsequence\x18\x02 \x01(\x04R\bsequence\"\xa3\x01\n" +
+	"\x12SyncChangesRequest\x12\x17\n" +
+	"\apeer_id\x18\x01 \x01(\tR\x06peerId\x12/\n" +
+	"\achanges\x18\x02 \x03(\v2\x15.starlog.v1.TagChangeR\achanges\x12C\n" +
+	"\x10received_cursors\x18\x03 \x03(\v2\x18.starlog.v1.ChangeCursorR\x0freceivedCursors\"\x8b\x01\n" +
+	"\x13SyncChangesResponse\x12C\n" +
+	"\x10accepted_cursors\x18\x01 \x03(\v2\x18.starlog.v1.ChangeCursorR\x0facceptedCursors\x12/\n" +
+	"\achanges\x18\x02 \x03(\v2\x15.starlog.v1.TagChangeR\achanges2\xb5\x01\n" +
 	"\x13TimelineReplication\x12N\n" +
-	"\vGetTimeline\x12\x1e.starlog.v1.GetTimelineRequest\x1a\x1f.starlog.v1.GetTimelineResponseB;Z9github.com/codyconfer/starlog/gen/go/starlog/v1;starlogv1b\x06proto3"
+	"\vGetTimeline\x12\x1e.starlog.v1.GetTimelineRequest\x1a\x1f.starlog.v1.GetTimelineResponse\x12N\n" +
+	"\vSyncChanges\x12\x1e.starlog.v1.SyncChangesRequest\x1a\x1f.starlog.v1.SyncChangesResponseB;Z9github.com/codyconfer/starlog/gen/go/starlog/v1;starlogv1b\x06proto3"
 
 var (
 	file_starlog_v1_timeline_proto_rawDescOnce sync.Once
@@ -293,27 +643,41 @@ func file_starlog_v1_timeline_proto_rawDescGZIP() []byte {
 	return file_starlog_v1_timeline_proto_rawDescData
 }
 
-var file_starlog_v1_timeline_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_starlog_v1_timeline_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_starlog_v1_timeline_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_starlog_v1_timeline_proto_goTypes = []any{
-	(*TimelineItem)(nil),          // 0: starlog.v1.TimelineItem
-	(*GetTimelineRequest)(nil),    // 1: starlog.v1.GetTimelineRequest
-	(*GetTimelineResponse)(nil),   // 2: starlog.v1.GetTimelineResponse
-	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
+	(TagChange_Operation)(0),      // 0: starlog.v1.TagChange.Operation
+	(*TimelineItem)(nil),          // 1: starlog.v1.TimelineItem
+	(*GetTimelineRequest)(nil),    // 2: starlog.v1.GetTimelineRequest
+	(*GetTimelineResponse)(nil),   // 3: starlog.v1.GetTimelineResponse
+	(*TagChange)(nil),             // 4: starlog.v1.TagChange
+	(*ChangeCursor)(nil),          // 5: starlog.v1.ChangeCursor
+	(*SyncChangesRequest)(nil),    // 6: starlog.v1.SyncChangesRequest
+	(*SyncChangesResponse)(nil),   // 7: starlog.v1.SyncChangesResponse
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
 }
 var file_starlog_v1_timeline_proto_depIdxs = []int32{
-	3, // 0: starlog.v1.TimelineItem.start_at:type_name -> google.protobuf.Timestamp
-	3, // 1: starlog.v1.TimelineItem.end_at:type_name -> google.protobuf.Timestamp
-	3, // 2: starlog.v1.TimelineItem.updated_at:type_name -> google.protobuf.Timestamp
-	3, // 3: starlog.v1.GetTimelineRequest.from:type_name -> google.protobuf.Timestamp
-	3, // 4: starlog.v1.GetTimelineRequest.to:type_name -> google.protobuf.Timestamp
-	0, // 5: starlog.v1.GetTimelineResponse.items:type_name -> starlog.v1.TimelineItem
-	1, // 6: starlog.v1.TimelineReplication.GetTimeline:input_type -> starlog.v1.GetTimelineRequest
-	2, // 7: starlog.v1.TimelineReplication.GetTimeline:output_type -> starlog.v1.GetTimelineResponse
-	7, // [7:8] is the sub-list for method output_type
-	6, // [6:7] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	8,  // 0: starlog.v1.TimelineItem.start_at:type_name -> google.protobuf.Timestamp
+	8,  // 1: starlog.v1.TimelineItem.end_at:type_name -> google.protobuf.Timestamp
+	8,  // 2: starlog.v1.TimelineItem.updated_at:type_name -> google.protobuf.Timestamp
+	8,  // 3: starlog.v1.GetTimelineRequest.from:type_name -> google.protobuf.Timestamp
+	8,  // 4: starlog.v1.GetTimelineRequest.to:type_name -> google.protobuf.Timestamp
+	1,  // 5: starlog.v1.GetTimelineResponse.items:type_name -> starlog.v1.TimelineItem
+	0,  // 6: starlog.v1.TagChange.operation:type_name -> starlog.v1.TagChange.Operation
+	8,  // 7: starlog.v1.TagChange.created_at:type_name -> google.protobuf.Timestamp
+	4,  // 8: starlog.v1.SyncChangesRequest.changes:type_name -> starlog.v1.TagChange
+	5,  // 9: starlog.v1.SyncChangesRequest.received_cursors:type_name -> starlog.v1.ChangeCursor
+	5,  // 10: starlog.v1.SyncChangesResponse.accepted_cursors:type_name -> starlog.v1.ChangeCursor
+	4,  // 11: starlog.v1.SyncChangesResponse.changes:type_name -> starlog.v1.TagChange
+	2,  // 12: starlog.v1.TimelineReplication.GetTimeline:input_type -> starlog.v1.GetTimelineRequest
+	6,  // 13: starlog.v1.TimelineReplication.SyncChanges:input_type -> starlog.v1.SyncChangesRequest
+	3,  // 14: starlog.v1.TimelineReplication.GetTimeline:output_type -> starlog.v1.GetTimelineResponse
+	7,  // 15: starlog.v1.TimelineReplication.SyncChanges:output_type -> starlog.v1.SyncChangesResponse
+	14, // [14:16] is the sub-list for method output_type
+	12, // [12:14] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_starlog_v1_timeline_proto_init() }
@@ -326,13 +690,14 @@ func file_starlog_v1_timeline_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_starlog_v1_timeline_proto_rawDesc), len(file_starlog_v1_timeline_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   3,
+			NumEnums:      1,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_starlog_v1_timeline_proto_goTypes,
 		DependencyIndexes: file_starlog_v1_timeline_proto_depIdxs,
+		EnumInfos:         file_starlog_v1_timeline_proto_enumTypes,
 		MessageInfos:      file_starlog_v1_timeline_proto_msgTypes,
 	}.Build()
 	File_starlog_v1_timeline_proto = out.File

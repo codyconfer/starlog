@@ -1,6 +1,6 @@
 # Protobuf contracts
 
-Language-neutral API and data contracts live under `proto/`, organized by package and version. The initial contract is `starlog.v1.TimelineItem` plus a bounded timeline query request/response.
+Language-neutral API and data contracts live under `proto/`, organized by package and version. The contract includes `starlog.v1.TimelineItem`, a bounded timeline query, and an additive tag-change synchronization exchange.
 
 Generate language bindings into each language's own module; do not commit generated sources under `proto/`. The CLI checks in its Go bindings so Go builds don't require `protoc`. Regenerate them from the repository root with `protoc` and `protoc-gen-go` v1.36.6 on your `PATH`:
 
@@ -11,6 +11,8 @@ protoc -I proto --go_out=cli/internal/replicationpb \
   starlog/v1/timeline.proto
 ```
 
-`TimelineReplication.GetTimeline` is exposed as `POST /v1/replication` over HTTP/3 (not gRPC). The request and successful response bodies are binary protobuf (`application/protobuf`); the time range is `[from, to)`. Requests require an `Authorization: Bearer …` header.
+`TimelineReplication.GetTimeline` is exposed as `POST /v1/replication` over HTTP/3 (not gRPC). `TimelineReplication.SyncChanges` is the additive bidirectional tag-change RPC contract; its HTTP mapping is `POST /v1/replication/changes`. Request and successful response bodies are binary protobuf (`application/protobuf`). Both routes require an `Authorization: Bearer …` header.
 
- Keep field numbers stable. Never reuse removed field numbers or names—reserve them in future schema updates. Use additive changes for compatible evolution and introduce a new package version for breaking changes.
+`SyncChanges` exchanges immutable tag operations. Each origin assigns monotonically increasing, contiguous sequence numbers starting at 1 and unique mutation IDs. An `ADD` is identified by its mutation ID; a `REMOVE` lists the observed add mutation IDs in `observed_add_ids`. Consequently, concurrent adds are retained and a remove only cancels adds it observed. `peer_id` identifies the syncing replica. `received_cursors` declares the highest contiguous sequences already applied by the sender; `accepted_cursors` acknowledges submitted operations committed by the receiver. The response returns operations after the sender's cursors. Receivers must deduplicate mutation IDs and apply operations and cursor advancement atomically. Request count/encoded-size limits and validation are enforced by the transport implementation, not the schema.
+
+Keep field numbers stable. Never reuse removed field numbers or names—reserve them in future schema updates. Use additive changes for compatible evolution and introduce a new package version for breaking changes.

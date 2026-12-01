@@ -81,4 +81,26 @@ func TestReplicationHTTP3(t *testing.T) {
 		t.Fatal(err)
 	}
 	pull()
+	if err := src.SetTags(ctx, item.ID, []string{"server-tag"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dst.SetTags(ctx, item.ID, []string{"client-tag"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := SyncChanges(ctx, endpoint, "secret", dst, tlsConfig); err != nil {
+		t.Fatal(err)
+	}
+	// Re-running sync should use durable cursors and leave the merged state unchanged.
+	if err := SyncChanges(ctx, endpoint, "secret", dst, tlsConfig); err != nil {
+		t.Fatal(err)
+	}
+	for _, store := range []*timeline.SQLiteStore{src, dst} {
+		tags, err := store.Tags(ctx, item.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(tags, []string{"client-tag", "server-tag"}) {
+			t.Fatalf("bidirectional tags: %#v", tags)
+		}
+	}
 }

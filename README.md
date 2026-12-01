@@ -32,8 +32,10 @@ Set the same `token` in the server and client JSON configs. Use `STARLOG_CONFIG`
 ```sh
 STARLOG_CONFIG=/path/to/server.json go run ./cmd/serve -quic 127.0.0.1:8766 -tls-cert server.pem -tls-key server-key.pem
 STARLOG_CONFIG=/path/to/client.json go run ./cmd/starlog replicate -days 3 -ca root.pem https://127.0.0.1:8766
+# Exchange tag edits in both directions on subsequent runs:
+STARLOG_CONFIG=/path/to/client.json go run ./cmd/starlog replicate -changes -ca root.pem https://127.0.0.1:8766
 ```
 
 The address must match the certificate. Omit `-ca` if the certificate is already trusted by the system. QUIC uses UDP; the existing `-http` listener is optional and independent.
 
-Replication pulls a bounded snapshot of the server's stored timeline. It upserts entries by ID and replaces their local tags. It does not push edits, delete entries missing from a snapshot, or track an incremental cursor.
+By default, `replicate` pulls a bounded snapshot of the server's stored timeline. It upserts entries by ID and replaces their local tags; it does not push edits or delete entries missing from a snapshot. The `-changes` mode instead exchanges incremental tag additions/removals in both directions, retaining per-peer cursors in the local database. It does not replicate timeline item fields or deletions. For a new replica, pull the initial snapshot before making local tag edits; later snapshot pulls can still replace local tags.

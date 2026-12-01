@@ -19,14 +19,15 @@ func replicateCommand(args []string) error {
 	flags := flag.NewFlagSet("replicate", flag.ContinueOnError)
 	days := flags.Int("days", 3, "pull the last N days (1–366)")
 	ca := flags.String("ca", "", "additional trusted CA certificate (PEM)")
+	changes := flags.Bool("changes", false, "exchange bidirectional tag changes instead of pulling a snapshot")
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return nil
 		}
 		return err
 	}
-	if flags.NArg() != 1 || *days < 1 || *days > 366 {
-		return fmt.Errorf("usage: starlog replicate [-days 1..366] [-ca root.pem] https://host:port")
+	if flags.NArg() != 1 || (!*changes && (*days < 1 || *days > 366)) {
+		return fmt.Errorf("usage: starlog replicate [-days 1..366] [-ca root.pem] [-changes] https://host:port")
 	}
 	cfg, err := config.Load("")
 	if err != nil {
@@ -57,6 +58,9 @@ func replicateCommand(args []string) error {
 	defer store.Close()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if *changes {
+		return servers.SyncChanges(ctx, flags.Arg(0), cfg.Token, store, tlsConfig)
+	}
 	now := time.Now()
 	return servers.Replicate(ctx, flags.Arg(0), cfg.Token, now.Add(-time.Duration(*days)*24*time.Hour), now, store, tlsConfig)
 }
