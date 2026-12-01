@@ -24,9 +24,51 @@ type Config struct {
 	GitHubUser          string `json:"github_user"`
 }
 
-// Load reads a JSON configuration file. An empty path reads STARLOG_CONFIG,
-// then defaults to ~/.config/starlog/config.json. Missing files yield zero values.
+// DefaultDir returns Starlog's directory within the OS user config directory.
+func DefaultDir() (string, error) {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "starlog"), nil
+}
+
+// ResolveDatabasePath uses an explicit path unchanged. For an empty path it
+// creates the default directory and returns the path to timeline.db within it.
+func ResolveDatabasePath(path string) (string, error) {
+	if path != "" {
+		return path, nil
+	}
+	dir, err := DefaultDir()
+	if err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "timeline.db"), nil
+}
+
+func resolveConfigPath(path string) (string, error) {
+	if path == "" {
+		path = os.Getenv("STARLOG_CONFIG")
+	}
+	if path != "" {
+		return path, nil
+	}
+	dir, err := DefaultDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "config.json"), nil
+}
+
+// Save writes a JSON configuration file using the same path rules as Load.
 func Save(path string, cfg Config) error {
+	path, err := resolveConfigPath(path)
+	if err != nil {
+		return err
+	}
 	data, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
 		return fmt.Errorf("encode config: %w", err)
@@ -43,16 +85,12 @@ func Save(path string, cfg Config) error {
 	return nil
 }
 
+// Load reads a JSON configuration file. An empty path uses STARLOG_CONFIG,
+// then falls back to config.json in DefaultDir. Missing files yield zero values.
 func Load(path string) (Config, error) {
-	if path == "" {
-		path = os.Getenv("STARLOG_CONFIG")
-	}
-	if path == "" {
-		home, err := os.UserConfigDir()
-		if err != nil {
-			return Config{}, err
-		}
-		path = home + string(os.PathSeparator) + "starlog" + string(os.PathSeparator) + "config.json"
+	path, err := resolveConfigPath(path)
+	if err != nil {
+		return Config{}, err
 	}
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {

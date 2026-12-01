@@ -7,18 +7,15 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"os/exec"
 	"os/signal"
-	"strings"
+	"path/filepath"
 	"sync"
 	"syscall"
 	"time"
 
 	"github.com/codyconfer/starlog/cli/internal/config"
 	"github.com/codyconfer/starlog/cli/internal/timeline"
-	"github.com/codyconfer/starlog/cli/plugins/connectors"
 	"github.com/codyconfer/starlog/cli/plugins/servers"
-	"github.com/go-keyring/keyring"
 )
 
 func main() {
@@ -45,54 +42,26 @@ func main() {
 		fmt.Fprintln(os.Stderr, "action_token must differ from the replication token")
 		os.Exit(2)
 	}
-	configDir, err := os.UserConfigDir()
+	configDir, err := config.DefaultDir()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
-	deviceAuth, err := servers.NewDeviceAuth(configDir + string(os.PathSeparator) + "starlog" + string(os.PathSeparator) + "device_tokens.json")
+	deviceAuth, err := servers.NewDeviceAuth(filepath.Join(configDir, "device_tokens.json"))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
 	startDeviceApprovalConsole(deviceAuth)
-	registry := connectors.DemoRegistry(time.Now())
-	if cfg.GitHubUser != "" {
-		if token, err := exec.Command("gh", "auth", "token").Output(); err == nil && len(token) > 0 {
-			if err := registry.Register(connectors.NewGitHub(strings.TrimSpace(string(token)), cfg.GitHubUser)); err != nil {
-				fmt.Fprintln(os.Stderr, err)
-				os.Exit(2)
-			}
-		}
+	registry, err := newRegistry(cfg)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
 	}
-	if cfg.GoogleTasksListID != "" {
-		token := os.Getenv("STARLOG_GOOGLE_TASKS_ACCESS_TOKEN")
-		if token == "" {
-			if stored, err := keyring.Get("Starlog Connectors", "google-tasks-access-token"); err == nil {
-				token = string(stored)
-			}
-		}
-		google, err := connectors.NewGoogleTasks(cfg.GoogleTasksListID, token)
-		if err == nil {
-			err = registry.Register(google)
-		}
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(2)
-		}
-	}
-	storePath := cfg.DatabasePath
-	if storePath == "" {
-		dir, err := os.UserConfigDir()
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(2)
-		}
-		storePath = dir + string(os.PathSeparator) + "starlog" + string(os.PathSeparator) + "timeline.db"
-		if err := os.MkdirAll(dir+string(os.PathSeparator)+"starlog", 0700); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(2)
-		}
+	storePath, err := config.ResolveDatabasePath(cfg.DatabasePath)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
 	}
 	store, err := timeline.OpenSQLite(storePath)
 	if err != nil {

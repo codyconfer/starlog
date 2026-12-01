@@ -52,7 +52,7 @@ func registerCommand(args []string) error {
 		return err
 	}
 	cfg.Token = token
-	if err := saveConfig(cfg); err != nil {
+	if err := config.Save("", cfg); err != nil {
 		return err
 	}
 	fmt.Println("Device registered. Credential saved to your Starlog configuration.")

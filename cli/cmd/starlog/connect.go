@@ -7,7 +7,6 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
 
 	"github.com/codyconfer/starlog/cli/internal/config"
@@ -66,7 +65,7 @@ func connectCommand(args []string) error {
 		if cfg.GitHubUser == "" {
 			return fmt.Errorf("gh returned an empty GitHub username")
 		}
-		if err := saveConfig(cfg); err != nil {
+		if err := config.Save("", cfg); err != nil {
 			return err
 		}
 		fmt.Println("GitHub connected using gh. Start or restart the Starlog server to use it.")
@@ -91,7 +90,7 @@ func connectCommand(args []string) error {
 			return fmt.Errorf("save Google token to OS keychain: %w", err)
 		}
 		cfg.GoogleTasksListID = strings.TrimSpace(listID)
-		if err := saveConfig(cfg); err != nil {
+		if err := config.Save("", cfg); err != nil {
 			return err
 		}
 		fmt.Println("Google Tasks connected. Start or restart the Starlog server to use it.")
@@ -135,19 +134,4 @@ func askSecret(prompt string) (string, error) {
 		return "", err
 	}
 	return strings.TrimSpace(string(bytes)), nil
-}
-
-func saveConfig(cfg config.Config) error {
-	path := os.Getenv("STARLOG_CONFIG")
-	if path == "" {
-		dir, err := os.UserConfigDir()
-		if err != nil {
-			return err
-		}
-		path = filepath.Join(dir, "starlog", "config.json")
-	}
-	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
-		return err
-	}
-	return config.Save(path, cfg)
 }
