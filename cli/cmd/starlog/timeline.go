@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os/exec"
 	"strings"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/codyconfer/starlog/cli/internal/timeline"
 	"github.com/codyconfer/starlog/cli/internal/tui"
 	"github.com/codyconfer/starlog/cli/plugins/connectors"
+	"github.com/go-keyring/keyring"
 )
 
 func tagCommand(ctx context.Context, stdout io.Writer, args []string) error {
@@ -34,7 +36,10 @@ func tagCommand(ctx context.Context, stdout io.Writer, args []string) error {
 }
 
 func runTimeline(ctx context.Context, stdout, stderr io.Writer, cfg config.Config, days int, refresh bool) error {
-	registry := connectors.DemoRegistry(time.Now())
+	registry, err := homeRegistry(cfg)
+	if err != nil {
+		return err
+	}
 	store, err := openStore(cfg.DatabasePath)
 	if err != nil {
 		return err
@@ -59,6 +64,33 @@ func runTimeline(ctx context.Context, stdout, stderr io.Writer, cfg config.Confi
 	}
 	_, err = tea.NewProgram(home, tea.WithOutput(stdout)).Run()
 	return err
+}
+
+func homeRegistry(cfg config.Config) (*timeline.Registry, error) {
+	registry := &timeline.Registry{}
+	if cfg.GitHubUser != "" {
+		token, err := exec.Command("gh", "auth", "token").Output()
+		if err != nil || strings.TrimSpace(string(token)) == "" {
+			return nil, fmt.Errorf("GitHub is configured but gh authentication is unavailable; run `gh auth login`")
+		}
+		if err := registry.Register(connectors.NewGitHub(strings.TrimSpace(string(token)), cfg.GitHubUser)); err != nil {
+			return nil, err
+		}
+	}
+	if cfg.GoogleTasksListID != "" {
+		token := ""
+		if stored, err := keyring.Get(connectorKeyringService, "google-tasks-access-token"); err == nil {
+			token = string(stored)
+		}
+		google, err := connectors.NewGoogleTasks(cfg.GoogleTasksListID, token)
+		if err != nil {
+			return nil, err
+		}
+		if err := registry.Register(google); err != nil {
+			return nil, err
+		}
+	}
+	return registry, nil
 }
 
 func loadHome(ctx context.Context, store *timeline.SQLiteStore, cfg config.Config, from, to time.Time) (tui.Home, error) {
