@@ -2,10 +2,28 @@ package tui
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
+
+func TestEntryDetailsAndCommentEditing(t *testing.T) {
+	m := Home{Items: []Item{{ID: "entry", Title: "Details", Comments: []Comment{{ID: "comment", Text: "old"}}}}}
+	press := func(key tea.KeyMsg) {
+		t.Helper()
+		next, _ := m.Update(key)
+		m = next.(Home)
+	}
+	press(tea.KeyMsg{Type: tea.KeyEnter})
+	if !m.DetailOpen || !strings.Contains(m.View(), "Comments") || !strings.Contains(m.View(), "old") {
+		t.Fatal("enter did not open an entry details page with its comments")
+	}
+	press(tea.KeyMsg{Type: tea.KeyEsc})
+	if m.DetailOpen {
+		t.Fatal("escape did not return to the timeline")
+	}
+}
 
 func TestTimelineFilters(t *testing.T) {
 	items := []Item{

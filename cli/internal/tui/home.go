@@ -38,6 +38,7 @@ type Home struct {
 	AddComment                                                            func(itemID, text string) (Comment, error)
 	EditComment                                                           func(itemID, commentID, text string) error
 	DeleteComment                                                         func(itemID, commentID string) error
+	DetailOpen                                                            bool
 	EditingTags                                                           bool
 	TagInput                                                              string
 	AddingComment, SelectingComment, EditingComment                       bool
@@ -310,6 +311,10 @@ func (m *Home) updateNavigation(msg tea.KeyMsg) tea.Cmd {
 		}
 	case "q", "ctrl+c":
 		return tea.Quit
+	case "enter":
+		if m.selectedItem() != nil {
+			m.DetailOpen = true
+		}
 	case "j":
 		if len(m.Views) > 0 {
 			m.switchView(1)
@@ -355,12 +360,20 @@ func (m Home) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			cmd := m.updateQueryInput(msg)
 			return m, cmd
 		}
+		if m.DetailOpen && msg.String() == "esc" {
+			m.DetailOpen = false
+			return m, nil
+		}
 		if msg.String() == "t" {
 			if item := m.selectedItem(); item != nil {
+				m.DetailOpen = true
 				m.EditingTags = true
 				m.TagInput = strings.Join(item.Tags, ", ")
 			}
 			return m, nil
+		}
+		if !m.DetailOpen {
+			return m, m.updateNavigation(msg)
 		}
 		if msg.String() == "c" {
 			if m.selectedItem() != nil {

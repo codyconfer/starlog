@@ -30,7 +30,55 @@ func backgroundColor(value string) string {
 	return value
 }
 
+func (m Home) detailView() string {
+	w := max(40, m.Width)
+	item := m.selectedItem()
+	if item == nil {
+		return "No entry selected\n\nesc back"
+	}
+	var b strings.Builder
+	b.WriteString(item.Title + "\n")
+	b.WriteString(item.Source + " / " + item.Kind + "  •  " + item.StartAt.Format("Jan 02, 2006 15:04") + "\n\n")
+	if item.Detail != "" {
+		b.WriteString(item.Detail + "\n\n")
+	}
+	tags := "(none)"
+	if len(item.Tags) > 0 {
+		tags = strings.Join(item.Tags, ", ")
+	}
+	b.WriteString("Tags\n" + tags + "\n\nComments\n")
+	if len(item.Comments) == 0 {
+		b.WriteString("No comments\n")
+	} else {
+		for i, comment := range item.Comments {
+			prefix := "• "
+			if m.SelectingComment && i == m.CommentCursor {
+				prefix = "> "
+			}
+			b.WriteString(prefix + comment.Text + "\n")
+		}
+	}
+	legend := "t edit tags  •  c add comment  •  e manage comments  •  esc back"
+	if m.EditingTags {
+		legend = "Tags (comma-separated): " + m.TagInput + "▏  enter save • esc cancel"
+	}
+	if m.AddingComment || m.EditingComment {
+		label := "Add comment: "
+		if m.EditingComment {
+			label = "Edit comment: "
+		}
+		legend = label + m.CommentInput + "▏  enter save • esc cancel"
+	}
+	if m.SelectingComment {
+		legend = "↑/k ↓/j select  •  enter edit  •  d delete  •  esc close"
+	}
+	return lipgloss.NewStyle().Width(w).Padding(1, 2).Render(b.String()) + "\n" + legend
+}
+
 func (m Home) View() string {
+	if m.DetailOpen {
+		return m.detailView()
+	}
 	w := m.Width
 	if w < 40 {
 		w = 40
@@ -122,7 +170,10 @@ func (m Home) View() string {
 		}
 		filters = layout.NewSurface(4, lipgloss.Color(background)).Gap() + filterText + layout.NewSurface(max(1, w-2-filterWidth), lipgloss.Color(background)).Gap()
 	}
-	legendText := "↑/k previous  •  ↓/j next  •  t edit tags  •  c add comment  •  e manage comments  •  / filter  •  q quit"
+	legendText := "↑/k previous  •  ↓/j next  •  enter details  •  / filter  •  q quit"
+	if m.DetailOpen {
+		legendText = "t edit tags  •  c add comment  •  e manage comments  •  esc back"
+	}
 	if m.EditingTags {
 		legendText = "Tags (comma-separated): " + m.TagInput + "▏  enter save • esc cancel"
 	}
