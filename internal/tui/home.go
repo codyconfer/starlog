@@ -23,6 +23,7 @@ type Item struct {
 type Home struct {
 	Items                                                                 []Item
 	Cursor, Width, Height                                                 int
+	Scroll                                                                int
 	InfoBackground, WarningBackground, ErrorBackground, SuccessBackground string
 	PanelType                                                             string
 	Query                                                                 string
@@ -326,10 +327,12 @@ func (m *Home) updateNavigation(msg tea.KeyMsg) tea.Cmd {
 	case "down":
 		if m.Cursor < len(m.visibleItemIndices())-1 {
 			m.Cursor++
+			m.Scroll += 3
 		}
 	case "up":
 		if m.Cursor > 0 {
 			m.Cursor--
+			m.Scroll = max(0, m.Scroll-3)
 		}
 	}
 	return nil

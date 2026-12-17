@@ -105,7 +105,17 @@ func (m Home) View() string {
 		date := lipgloss.NewStyle().Foreground(lipgloss.Color("42")).Render(it.StartAt.Format("Jan 02"))
 		timeText := frame.Theme().Dim.Render(it.StartAt.Format("15:04"))
 		title := frame.Theme().Val.Bold(selected).Background(lipgloss.Color(backgroundColor(m.InfoBackground))).Render(it.Title)
-		detail := frame.Theme().Dim.Background(lipgloss.Color(backgroundColor(m.InfoBackground))).Render(it.Detail + "  " + strings.Join(it.Tags, ", "))
+		detailText := it.Detail
+		if strings.EqualFold(it.Kind, "pull request") || strings.EqualFold(it.Kind, "pull_request") || strings.EqualFold(it.Kind, "pr") {
+			detailText = ""
+		}
+		if len(it.Tags) > 0 {
+			if detailText != "" {
+				detailText += "  "
+			}
+			detailText += strings.Join(it.Tags, ", ")
+		}
+		detail := frame.Theme().Dim.Background(lipgloss.Color(backgroundColor(m.InfoBackground))).Render(detailText)
 		marker = lipgloss.NewStyle().Background(lipgloss.Color(backgroundColor(m.InfoBackground))).Render(marker)
 		meta = lipgloss.NewStyle().Background(lipgloss.Color(backgroundColor(m.InfoBackground))).Render(meta)
 		date = lipgloss.NewStyle().Background(lipgloss.Color(backgroundColor(m.InfoBackground))).Render(date)
@@ -149,6 +159,12 @@ func (m Home) View() string {
 		bodyLines[i] = layout.NewSurface(1, lipgloss.Color(background)).Gap() + line + layout.NewSurface(1, lipgloss.Color(background)).Gap()
 	}
 	body = strings.Join(bodyLines, "\n")
+	bodyLines = strings.Split(body, "\n")
+	bodyHeight := max(1, m.Height-8)
+	maxScroll := max(0, len(bodyLines)-bodyHeight)
+	scroll := min(max(0, m.Scroll), maxScroll)
+	end := min(len(bodyLines), scroll+bodyHeight)
+	body = strings.Join(bodyLines[scroll:end], "\n")
 	filters := ""
 	if m.SubmittedQuery != "" {
 		label := lipgloss.NewStyle().Foreground(lipgloss.Color("42")).Background(lipgloss.Color(background)).Render("Filters:")
