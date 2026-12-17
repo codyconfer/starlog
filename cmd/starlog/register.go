@@ -9,8 +9,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/codyconfer/starlog.cli/internal/config"
-	"github.com/codyconfer/starlog.cli/plugins/servers"
+	"github.com/codyconfer/starlog/internal/config"
+	"github.com/codyconfer/starlog/plugins/servers"
 )
 
 func registerCommand(args []string) error {

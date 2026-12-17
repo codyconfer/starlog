@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/codyconfer/starlog.cli/internal/config"
+	"github.com/codyconfer/starlog/internal/config"
 )
 
 func TestRunUsageErrors(t *testing.T) {

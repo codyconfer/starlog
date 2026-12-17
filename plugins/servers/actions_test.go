@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/codyconfer/starlog.cli/internal/timeline"
+	"github.com/codyconfer/starlog/internal/timeline"
 	"github.com/quic-go/quic-go"
 	"github.com/quic-go/quic-go/http3"
 )

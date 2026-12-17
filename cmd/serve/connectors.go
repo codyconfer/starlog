@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/codyconfer/starlog.cli/internal/config"
-	"github.com/codyconfer/starlog.cli/internal/timeline"
-	"github.com/codyconfer/starlog.cli/plugins/connectors"
+	"github.com/codyconfer/starlog/internal/config"
+	"github.com/codyconfer/starlog/internal/timeline"
+	"github.com/codyconfer/starlog/plugins/connectors"
 	"github.com/go-keyring/keyring"
 )
 

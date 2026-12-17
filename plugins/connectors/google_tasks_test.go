@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/codyconfer/starlog.cli/internal/timeline"
+	"github.com/codyconfer/starlog/internal/timeline"
 )
 
 type taskTransport func(*http.Request) (*http.Response, error)

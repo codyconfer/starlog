@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	pb "github.com/codyconfer/starlog.cli/internal/replicationpb"
-	"github.com/codyconfer/starlog.cli/internal/timeline"
+	pb "github.com/codyconfer/starlog/internal/replicationpb"
+	"github.com/codyconfer/starlog/internal/timeline"
 	"google.golang.org/protobuf/proto"
 )
 
