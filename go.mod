@@ -1,16 +1,17 @@
 module github.com/codyconfer/starlog.cli
 
-go 1.26.12
+go 1.27.1github.com/charmbracelet/bubbletea v1.3.11
 
 require (
 	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/charmbracelet/lipgloss v1.1.1
+	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/codyconfer/viewkit v0.5.2
-	github.com/go-keyring/keyring v0.3.1
+	github.com/go-keyring/keyring v0.4.0
 	github.com/mutecomm/go-sqlcipher/v4 v4.4.2
 	github.com/quic-go/quic-go v0.66.0
 	golang.org/x/term v0.48.0
-	google.golang.org/protobuf v1.36.6
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
@@ -28,7 +29,6 @@ require (
 	github.com/go-macos/keychain v0.1.0 // indirect
 	github.com/go-macos/objc v0.1.1 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
-	github.com/google/go-cmp v0.6.0 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mattn/go-localereader v0.0.1 // indirect
