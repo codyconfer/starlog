@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/codyconfer/starlog.cli/internal/timeline"
+	"github.com/codyconfer/starlog/internal/timeline"
 )
 
 const slackListsID = "slack-lists"

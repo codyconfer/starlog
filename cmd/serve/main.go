@@ -13,9 +13,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/codyconfer/starlog.cli/internal/config"
-	"github.com/codyconfer/starlog.cli/internal/timeline"
-	"github.com/codyconfer/starlog.cli/plugins/servers"
+	"github.com/codyconfer/starlog/internal/config"
+	"github.com/codyconfer/starlog/internal/timeline"
+	"github.com/codyconfer/starlog/plugins/servers"
 )
 
 func main() {

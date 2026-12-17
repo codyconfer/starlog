@@ -5,7 +5,7 @@ import (
 	"flag"
 	"os"
 
-	"github.com/codyconfer/starlog.cli/internal/starlogcli"
+	"github.com/codyconfer/starlog/internal/starlogcli"
 )
 
 func main() {

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/codyconfer/starlog.cli/plugins/servers"
+	"github.com/codyconfer/starlog/plugins/servers"
 )
 
 func startDeviceApprovalConsole(auth *servers.DeviceAuth) {

@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	pb "github.com/codyconfer/starlog.cli/internal/replicationpb"
-	"github.com/codyconfer/starlog.cli/internal/timeline"
+	pb "github.com/codyconfer/starlog/internal/replicationpb"
+	"github.com/codyconfer/starlog/internal/timeline"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

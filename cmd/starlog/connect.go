@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/codyconfer/starlog.cli/internal/config"
+	"github.com/codyconfer/starlog/internal/config"
 	"github.com/go-keyring/keyring"
 	"golang.org/x/term"
 )

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/codyconfer/starlog.cli/internal/timeline"
+	"github.com/codyconfer/starlog/internal/timeline"
 )
 
 type demo struct {

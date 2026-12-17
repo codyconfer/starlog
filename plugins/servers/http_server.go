@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/codyconfer/starlog.cli/internal/timeline"
+	"github.com/codyconfer/starlog/internal/timeline"
 	"net/http"
 	"time"
 )

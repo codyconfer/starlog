@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/codyconfer/starlog.cli/internal/timeline"
+	"github.com/codyconfer/starlog/internal/timeline"
 )
 
 func TestSlackListsFetchAndComplete(t *testing.T) {

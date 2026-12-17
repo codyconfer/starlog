@@ -1,4 +1,4 @@
-module github.com/codyconfer/starlog.cli
+module github.com/codyconfer/starlog
 
 go 1.27.5
 

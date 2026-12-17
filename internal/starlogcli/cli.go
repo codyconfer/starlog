@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/codyconfer/starlog.cli/internal/config"
+	"github.com/codyconfer/starlog/internal/config"
 )
 
 func Run(days int, args []string) int {
