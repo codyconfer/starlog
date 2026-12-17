@@ -3,7 +3,7 @@
 Standalone Go repository for the Starlog CLI. Install Go with:
 
 ```sh
-go install github.com/codyconfer/starlog.cli@latest
+go install github.com/codyconfer/starlog.cli/cmd/starlog@latest
 ```
 
 Releases are versioned with [Release Please](https://github.com/googleapis/release-please): merge conventional commits to `main`, then merge the generated release PR to publish a `vX.Y.Z` tag usable by `go install`. CI checks every pull request commit against [Conventional Commits](https://www.conventionalcommits.org/) and runs Go formatting, lint, tests, vet, and vulnerability checks. Use `feat:` for a minor release and `fix:` for a patch; breaking changes trigger a major release.
