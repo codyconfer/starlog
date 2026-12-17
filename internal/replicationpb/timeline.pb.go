@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.6
 // 	protoc        v7.36.2
-// source: proto/starlog/v1/timeline.proto
+// source: starlog/v1/timeline.proto
 
 package replicationpb
 
@@ -58,11 +58,11 @@ func (x TagChange_Operation) String() string {
 }
 
 func (TagChange_Operation) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_starlog_v1_timeline_proto_enumTypes[0].Descriptor()
+	return file_starlog_v1_timeline_proto_enumTypes[0].Descriptor()
 }
 
 func (TagChange_Operation) Type() protoreflect.EnumType {
-	return &file_proto_starlog_v1_timeline_proto_enumTypes[0]
+	return &file_starlog_v1_timeline_proto_enumTypes[0]
 }
 
 func (x TagChange_Operation) Number() protoreflect.EnumNumber {
@@ -71,7 +71,7 @@ func (x TagChange_Operation) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TagChange_Operation.Descriptor instead.
 func (TagChange_Operation) EnumDescriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{3, 0}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{3, 0}
 }
 
 // TimelineItem is the language-neutral normalized representation of source activity.
@@ -98,7 +98,7 @@ type TimelineItem struct {
 
 func (x *TimelineItem) Reset() {
 	*x = TimelineItem{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[0]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -110,7 +110,7 @@ func (x *TimelineItem) String() string {
 func (*TimelineItem) ProtoMessage() {}
 
 func (x *TimelineItem) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[0]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -123,7 +123,7 @@ func (x *TimelineItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TimelineItem.ProtoReflect.Descriptor instead.
 func (*TimelineItem) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{0}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *TimelineItem) GetId() string {
@@ -227,7 +227,7 @@ type GetTimelineRequest struct {
 
 func (x *GetTimelineRequest) Reset() {
 	*x = GetTimelineRequest{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[1]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -239,7 +239,7 @@ func (x *GetTimelineRequest) String() string {
 func (*GetTimelineRequest) ProtoMessage() {}
 
 func (x *GetTimelineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[1]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -252,7 +252,7 @@ func (x *GetTimelineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTimelineRequest.ProtoReflect.Descriptor instead.
 func (*GetTimelineRequest) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{1}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetTimelineRequest) GetFrom() *timestamppb.Timestamp {
@@ -278,7 +278,7 @@ type GetTimelineResponse struct {
 
 func (x *GetTimelineResponse) Reset() {
 	*x = GetTimelineResponse{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[2]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -290,7 +290,7 @@ func (x *GetTimelineResponse) String() string {
 func (*GetTimelineResponse) ProtoMessage() {}
 
 func (x *GetTimelineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[2]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -303,7 +303,7 @@ func (x *GetTimelineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTimelineResponse.ProtoReflect.Descriptor instead.
 func (*GetTimelineResponse) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{2}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetTimelineResponse) GetItems() []*TimelineItem {
@@ -335,7 +335,7 @@ type TagChange struct {
 
 func (x *TagChange) Reset() {
 	*x = TagChange{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[3]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -347,7 +347,7 @@ func (x *TagChange) String() string {
 func (*TagChange) ProtoMessage() {}
 
 func (x *TagChange) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[3]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -360,7 +360,7 @@ func (x *TagChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TagChange.ProtoReflect.Descriptor instead.
 func (*TagChange) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{3}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *TagChange) GetMutationId() string {
@@ -438,7 +438,7 @@ type ChangeCursor struct {
 
 func (x *ChangeCursor) Reset() {
 	*x = ChangeCursor{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[4]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -450,7 +450,7 @@ func (x *ChangeCursor) String() string {
 func (*ChangeCursor) ProtoMessage() {}
 
 func (x *ChangeCursor) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[4]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -463,7 +463,7 @@ func (x *ChangeCursor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeCursor.ProtoReflect.Descriptor instead.
 func (*ChangeCursor) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{4}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ChangeCursor) GetOriginId() string {
@@ -494,7 +494,7 @@ type SyncChangesRequest struct {
 
 func (x *SyncChangesRequest) Reset() {
 	*x = SyncChangesRequest{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[5]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -506,7 +506,7 @@ func (x *SyncChangesRequest) String() string {
 func (*SyncChangesRequest) ProtoMessage() {}
 
 func (x *SyncChangesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[5]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -519,7 +519,7 @@ func (x *SyncChangesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncChangesRequest.ProtoReflect.Descriptor instead.
 func (*SyncChangesRequest) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{5}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SyncChangesRequest) GetPeerId() string {
@@ -555,7 +555,7 @@ type SyncChangesResponse struct {
 
 func (x *SyncChangesResponse) Reset() {
 	*x = SyncChangesResponse{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[6]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -567,7 +567,7 @@ func (x *SyncChangesResponse) String() string {
 func (*SyncChangesResponse) ProtoMessage() {}
 
 func (x *SyncChangesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[6]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -580,7 +580,7 @@ func (x *SyncChangesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncChangesResponse.ProtoReflect.Descriptor instead.
 func (*SyncChangesResponse) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{6}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *SyncChangesResponse) GetAcceptedCursors() []*ChangeCursor {
@@ -611,7 +611,7 @@ type ConnectorAction struct {
 
 func (x *ConnectorAction) Reset() {
 	*x = ConnectorAction{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[7]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -623,7 +623,7 @@ func (x *ConnectorAction) String() string {
 func (*ConnectorAction) ProtoMessage() {}
 
 func (x *ConnectorAction) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[7]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -636,7 +636,7 @@ func (x *ConnectorAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorAction.ProtoReflect.Descriptor instead.
 func (*ConnectorAction) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{7}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ConnectorAction) GetConnectorId() string {
@@ -675,7 +675,7 @@ type ListActionsRequest struct {
 
 func (x *ListActionsRequest) Reset() {
 	*x = ListActionsRequest{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[8]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -687,7 +687,7 @@ func (x *ListActionsRequest) String() string {
 func (*ListActionsRequest) ProtoMessage() {}
 
 func (x *ListActionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[8]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -700,7 +700,7 @@ func (x *ListActionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListActionsRequest.ProtoReflect.Descriptor instead.
 func (*ListActionsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{8}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{8}
 }
 
 type ListActionsResponse struct {
@@ -712,7 +712,7 @@ type ListActionsResponse struct {
 
 func (x *ListActionsResponse) Reset() {
 	*x = ListActionsResponse{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[9]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -724,7 +724,7 @@ func (x *ListActionsResponse) String() string {
 func (*ListActionsResponse) ProtoMessage() {}
 
 func (x *ListActionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[9]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -737,7 +737,7 @@ func (x *ListActionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListActionsResponse.ProtoReflect.Descriptor instead.
 func (*ListActionsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{9}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListActionsResponse) GetActions() []*ConnectorAction {
@@ -758,7 +758,7 @@ type InvokeActionRequest struct {
 
 func (x *InvokeActionRequest) Reset() {
 	*x = InvokeActionRequest{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[10]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -770,7 +770,7 @@ func (x *InvokeActionRequest) String() string {
 func (*InvokeActionRequest) ProtoMessage() {}
 
 func (x *InvokeActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[10]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -783,7 +783,7 @@ func (x *InvokeActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvokeActionRequest.ProtoReflect.Descriptor instead.
 func (*InvokeActionRequest) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{10}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *InvokeActionRequest) GetConnectorId() string {
@@ -815,7 +815,7 @@ type InvokeActionResponse struct {
 
 func (x *InvokeActionResponse) Reset() {
 	*x = InvokeActionResponse{}
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[11]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -827,7 +827,7 @@ func (x *InvokeActionResponse) String() string {
 func (*InvokeActionResponse) ProtoMessage() {}
 
 func (x *InvokeActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_starlog_v1_timeline_proto_msgTypes[11]
+	mi := &file_starlog_v1_timeline_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -840,14 +840,14 @@ func (x *InvokeActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvokeActionResponse.ProtoReflect.Descriptor instead.
 func (*InvokeActionResponse) Descriptor() ([]byte, []int) {
-	return file_proto_starlog_v1_timeline_proto_rawDescGZIP(), []int{11}
+	return file_starlog_v1_timeline_proto_rawDescGZIP(), []int{11}
 }
 
-var File_proto_starlog_v1_timeline_proto protoreflect.FileDescriptor
+var File_starlog_v1_timeline_proto protoreflect.FileDescriptor
 
-const file_proto_starlog_v1_timeline_proto_rawDesc = "" +
+const file_starlog_v1_timeline_proto_rawDesc = "" +
 	"\n" +
-	"\x1fproto/starlog/v1/timeline.proto\x12\n" +
+	"\x19starlog/v1/timeline.proto\x12\n" +
 	"starlog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9a\x03\n" +
 	"\fTimelineItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
@@ -920,20 +920,20 @@ const file_proto_starlog_v1_timeline_proto_rawDesc = "" +
 	"\vSyncChanges\x12\x1e.starlog.v1.SyncChangesRequest\x1a\x1f.starlog.v1.SyncChangesResponseBDZBgithub.com/codyconfer/starlog/internal/replicationpb;replicationpbb\x06proto3"
 
 var (
-	file_proto_starlog_v1_timeline_proto_rawDescOnce sync.Once
-	file_proto_starlog_v1_timeline_proto_rawDescData []byte
+	file_starlog_v1_timeline_proto_rawDescOnce sync.Once
+	file_starlog_v1_timeline_proto_rawDescData []byte
 )
 
-func file_proto_starlog_v1_timeline_proto_rawDescGZIP() []byte {
-	file_proto_starlog_v1_timeline_proto_rawDescOnce.Do(func() {
-		file_proto_starlog_v1_timeline_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_proto_starlog_v1_timeline_proto_rawDesc), len(file_proto_starlog_v1_timeline_proto_rawDesc)))
+func file_starlog_v1_timeline_proto_rawDescGZIP() []byte {
+	file_starlog_v1_timeline_proto_rawDescOnce.Do(func() {
+		file_starlog_v1_timeline_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_starlog_v1_timeline_proto_rawDesc), len(file_starlog_v1_timeline_proto_rawDesc)))
 	})
-	return file_proto_starlog_v1_timeline_proto_rawDescData
+	return file_starlog_v1_timeline_proto_rawDescData
 }
 
-var file_proto_starlog_v1_timeline_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_starlog_v1_timeline_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
-var file_proto_starlog_v1_timeline_proto_goTypes = []any{
+var file_starlog_v1_timeline_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_starlog_v1_timeline_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_starlog_v1_timeline_proto_goTypes = []any{
 	(TagChange_Operation)(0),      // 0: starlog.v1.TagChange.Operation
 	(*TimelineItem)(nil),          // 1: starlog.v1.TimelineItem
 	(*GetTimelineRequest)(nil),    // 2: starlog.v1.GetTimelineRequest
@@ -949,7 +949,7 @@ var file_proto_starlog_v1_timeline_proto_goTypes = []any{
 	(*InvokeActionResponse)(nil),  // 12: starlog.v1.InvokeActionResponse
 	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
 }
-var file_proto_starlog_v1_timeline_proto_depIdxs = []int32{
+var file_starlog_v1_timeline_proto_depIdxs = []int32{
 	13, // 0: starlog.v1.TimelineItem.start_at:type_name -> google.protobuf.Timestamp
 	13, // 1: starlog.v1.TimelineItem.end_at:type_name -> google.protobuf.Timestamp
 	13, // 2: starlog.v1.TimelineItem.updated_at:type_name -> google.protobuf.Timestamp
@@ -978,27 +978,27 @@ var file_proto_starlog_v1_timeline_proto_depIdxs = []int32{
 	0,  // [0:13] is the sub-list for field type_name
 }
 
-func init() { file_proto_starlog_v1_timeline_proto_init() }
-func file_proto_starlog_v1_timeline_proto_init() {
-	if File_proto_starlog_v1_timeline_proto != nil {
+func init() { file_starlog_v1_timeline_proto_init() }
+func file_starlog_v1_timeline_proto_init() {
+	if File_starlog_v1_timeline_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_starlog_v1_timeline_proto_rawDesc), len(file_proto_starlog_v1_timeline_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_starlog_v1_timeline_proto_rawDesc), len(file_starlog_v1_timeline_proto_rawDesc)),
 			NumEnums:      1,
 			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
-		GoTypes:           file_proto_starlog_v1_timeline_proto_goTypes,
-		DependencyIndexes: file_proto_starlog_v1_timeline_proto_depIdxs,
-		EnumInfos:         file_proto_starlog_v1_timeline_proto_enumTypes,
-		MessageInfos:      file_proto_starlog_v1_timeline_proto_msgTypes,
+		GoTypes:           file_starlog_v1_timeline_proto_goTypes,
+		DependencyIndexes: file_starlog_v1_timeline_proto_depIdxs,
+		EnumInfos:         file_starlog_v1_timeline_proto_enumTypes,
+		MessageInfos:      file_starlog_v1_timeline_proto_msgTypes,
 	}.Build()
-	File_proto_starlog_v1_timeline_proto = out.File
-	file_proto_starlog_v1_timeline_proto_goTypes = nil
-	file_proto_starlog_v1_timeline_proto_depIdxs = nil
+	File_starlog_v1_timeline_proto = out.File
+	file_starlog_v1_timeline_proto_goTypes = nil
+	file_starlog_v1_timeline_proto_depIdxs = nil
 }

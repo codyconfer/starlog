@@ -1,0 +1,3 @@
+[submodule "proto/schema"]
+	path = proto/schema
+	url = https://github.com/codyconfer/starlog.proto.git

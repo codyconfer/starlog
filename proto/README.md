@@ -1,16 +1,18 @@
 # Protobuf API
 
 The source of truth for Starlog's protobuf messages and service definitions is
-[`starlog/v1/timeline.proto`](starlog/v1/timeline.proto). Generated Go code is
-checked in at `internal/replicationpb/timeline.pb.go`.
+[`starlog/v1/timeline.proto`](schema/starlog/v1/timeline.proto), pinned as the
+`codyconfer/starlog.proto` Git submodule. Generated Go code is checked in at
+`internal/replicationpb/timeline.pb.go`.
 
-Regenerate it from the repository root with `protoc` and `protoc-gen-go` on
-`PATH`:
+After cloning, initialize the schema submodule, then regenerate from the
+repository root with `protoc` and `protoc-gen-go` on `PATH`:
 
 ```sh
-protoc --go_out=. \
+git submodule update --init --recursive
+protoc -I proto/schema --go_out=. \
   --go_opt=module=github.com/codyconfer/starlog \
-  proto/starlog/v1/timeline.proto
+  starlog/v1/timeline.proto
 ```
 
 The `protoc-gen-go` plugin version should match the protobuf runtime version in
