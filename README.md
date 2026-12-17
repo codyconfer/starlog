@@ -6,7 +6,7 @@ Standalone Go repository for the Starlog CLI. Install Go with:
 go install github.com/codyconfer/starlog@latest
 ```
 
-Releases are versioned with [Release Please](https://github.com/googleapis/release-please). By default, merge conventional commits to `main`, then merge the generated release PR to publish a `vX.Y.Z` tag usable by `go install`. To publish unreleased changes directly, manually run the **Release Please** workflow from the Actions tab on `main`; it creates the tag and GitHub Release without a release PR. CI checks every pull request commit against [Conventional Commits](https://www.conventionalcommits.org/) and runs Go formatting, lint, tests, vet, and vulnerability checks. Use `feat:` for a minor release and `fix:` for a patch; breaking changes trigger a major release.
+Releases are versioned with [Release Please](https://github.com/googleapis/release-please). Conventional commits to `main` create or update a release PR; merge it to publish a `vX.Y.Z` tag usable by `go install`. From the Actions tab, manually run **Release Please** with `create-pr` to create/update that PR, or choose `publish` to release directly without a PR. CI checks every pull request commit against [Conventional Commits](https://www.conventionalcommits.org/) and runs Go formatting, lint, tests, vet, and vulnerability checks. Use `feat:` for a minor release and `fix:` for a patch; breaking changes trigger a major release.
 
 ## Build and test
 

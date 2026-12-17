@@ -5,6 +5,15 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Create/update a release PR or publish directly
+        required: true
+        type: choice
+        default: create-pr
+        options:
+          - create-pr
+          - publish
 
 permissions:
   contents: write
@@ -18,6 +27,5 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-          # Manual runs publish pending commits without a release PR.
-          skip-github-pull-request: >-
-            ${{ github.event_name == 'workflow_dispatch' }}
+          # Direct publication is opt-in; manual runs default to creating a PR.
+          skip-github-pull-request: ${{ inputs.mode == 'publish' }}
