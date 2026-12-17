@@ -28,8 +28,8 @@ github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f h1:Y/CXytFA4m6
 github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f/go.mod h1:vw97MGsxSvLiUE2X8qFplwetxpGLQrlU1Q9AUEIzCaM=
 github.com/go-freedesktop/secretservice v0.1.0 h1:TvkRjrJFluGux0MMOllbZ3rQrCK74xn5MOxTQzEy+VM=
 github.com/go-freedesktop/secretservice v0.1.0/go.mod h1:PiF8irQ+aFqjMhiwdTDI2lYLk4HZ55eQPVJIUQ8K2+E=
-github.com/go-keyring/keyring v0.3.1 h1:u/ggwkbGDD0Ei2nj5Ygz4/ub6nLjWdWaFxA1sm1RHZw=
-github.com/go-keyring/keyring v0.3.1/go.mod h1:zIjubD0nB04n0SOYJsWuEwp7h9uanqLbUwsiJF9FITk=
+github.com/go-keyring/keyring v0.4.0 h1:4fTb1f/73XXMO1xBFf53za1dlHBRPUHQQpVXK1tel7w=
+github.com/go-keyring/keyring v0.4.0/go.mod h1:2UJ0uUWi8U7w4bWyLQ8zvGq+Um8QAyTLZD+CW3MnK9Y=
 github.com/go-macos/keychain v0.1.0 h1:QkKT97eeJ5m/FloDcoi4UmxIvZIosIwinRjexs3icqI=
 github.com/go-macos/keychain v0.1.0/go.mod h1:sR+WtyxxCqldTpbPizjLa/pFd0RPme+VSa5C3Qa4NE8=
 github.com/go-macos/objc v0.1.1 h1:fcuSplZNWzpZjimxMN3HkDHW7XnHFaGaEDIwrTbhdxs=
