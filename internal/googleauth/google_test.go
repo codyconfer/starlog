@@ -19,7 +19,9 @@ func TestTokenSourceRefreshesAndCaches(t *testing.T) {
 			t.Fatalf("refresh request body=%q err=%v", body, err)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		io.WriteString(w, `{"access_token":"new-access","expires_in":3600}`)
+		if _, err := io.WriteString(w, `{"access_token":"new-access","expires_in":3600}`); err != nil {
+			t.Errorf("write refresh response: %v", err)
+		}
 	}))
 	defer server.Close()
 

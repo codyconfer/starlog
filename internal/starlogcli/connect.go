@@ -94,21 +94,21 @@ func connectCommand(args []string) error {
 			return err
 		}
 		if clientID == "" {
-			return fmt.Errorf("Slack app Client ID is required (or set STARLOG_SLACK_CLIENT_ID)")
+			return fmt.Errorf("slack app client ID is required (or set STARLOG_SLACK_CLIENT_ID)")
 		}
 		clientSecret, err := askSecret("Slack app Client Secret (input hidden): ")
 		if err != nil {
 			return err
 		}
 		if clientSecret == "" {
-			return fmt.Errorf("Slack app Client Secret is required")
+			return fmt.Errorf("slack app client secret is required")
 		}
 		listID, err := askDefault(reader, "Slack List ID", cfg.SlackListsListID)
 		if err != nil {
 			return err
 		}
 		if strings.TrimSpace(listID) == "" {
-			return fmt.Errorf("Slack List ID is required")
+			return fmt.Errorf("slack list ID is required")
 		}
 		token, err := slackOAuthConnect(clientID, clientSecret)
 		if err != nil {
@@ -209,7 +209,7 @@ func googleOAuthConnect(clientID, clientSecret, scope string) (googleauth.Creden
 	if err != nil {
 		return googleauth.Credentials{}, fmt.Errorf("start Google OAuth callback listener on localhost:8766: %w", err)
 	}
-	defer listener.Close()
+	defer func() { _ = listener.Close() }()
 	type callbackResult struct {
 		code string
 		err  error
@@ -242,7 +242,7 @@ func googleOAuthConnect(clientID, clientSecret, scope string) (googleauth.Creden
 			}
 			return
 		}
-		fmt.Fprintln(w, "Google authorization received. You can close this page and return to Starlog.")
+		_, _ = fmt.Fprintln(w, "Google authorization received. You can close this page and return to Starlog.")
 		select {
 		case result <- callbackResult{code: code}:
 		default:
@@ -250,7 +250,7 @@ func googleOAuthConnect(clientID, clientSecret, scope string) (googleauth.Creden
 	})
 	server := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	go func() { _ = server.Serve(listener) }()
-	defer server.Shutdown(context.Background())
+	defer func() { _ = server.Shutdown(context.Background()) }()
 
 	params := url.Values{
 		"client_id": {clientID}, "redirect_uri": {googleRedirectURL}, "response_type": {"code"},
@@ -284,7 +284,7 @@ func googleOAuthConnect(clientID, clientSecret, scope string) (googleauth.Creden
 	if err != nil {
 		return googleauth.Credentials{}, fmt.Errorf("exchange Google OAuth code: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	var tokenResult struct {
 		AccessToken  string `json:"access_token"`
 		RefreshToken string `json:"refresh_token"`
@@ -316,7 +316,7 @@ func slackOAuthConnect(clientID, clientSecret string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("start Slack OAuth callback listener on localhost:8765: %w", err)
 	}
-	defer listener.Close()
+	defer func() { _ = listener.Close() }()
 
 	type callbackResult struct {
 		code string
@@ -350,7 +350,7 @@ func slackOAuthConnect(clientID, clientSecret string) (string, error) {
 			}
 			return
 		}
-		fmt.Fprintln(w, "Slack authorization received. You can close this page and return to Starlog.")
+		_, _ = fmt.Fprintln(w, "Slack authorization received. You can close this page and return to Starlog.")
 		select {
 		case result <- callbackResult{code: code}:
 		default:
@@ -358,7 +358,7 @@ func slackOAuthConnect(clientID, clientSecret string) (string, error) {
 	})
 	server := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	go func() { _ = server.Serve(listener) }()
-	defer server.Shutdown(context.Background())
+	defer func() { _ = server.Shutdown(context.Background()) }()
 
 	params := url.Values{
 		"client_id":    {clientID},
@@ -399,7 +399,7 @@ func slackOAuthConnect(clientID, clientSecret string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("exchange Slack OAuth code: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	var tokenResult struct {
 		OK          bool   `json:"ok"`
 		Error       string `json:"error"`
