@@ -81,7 +81,7 @@ func (g GitHub) Fetch(ctx context.Context, from, to time.Time) ([]timeline.Item,
 		if issue.PullRequest != nil {
 			kind, keyword = "PULL REQUEST", "pr"
 		}
-		items = append(items, timeline.Item{ID: fmt.Sprintf("github:%d", issue.Number), Source: "github", Kind: kind, SearchKeyword: keyword, Title: issue.Title, StartAt: at, UpdatedAt: &issue.UpdatedAt, URL: issue.HTMLURL, Status: issue.State, Detail: strings.TrimSpace(issue.Body)})
+		items = append(items, timeline.Item{ID: fmt.Sprintf("github:%d", issue.Number), Source: "github", Kind: kind, SearchKeyword: keyword, Title: issue.Title, StartAt: at, UpdatedAt: &issue.UpdatedAt, URL: issue.HTMLURL, Status: issue.State})
 	}
 	return items, nil
 }
