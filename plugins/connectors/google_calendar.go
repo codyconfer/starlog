@@ -33,7 +33,7 @@ func NewGoogleCalendar(calendarID, accessToken string) (GoogleCalendar, error) {
 
 func NewGoogleCalendarWithTokenSource(calendarID string, source googleauth.Source) (GoogleCalendar, error) {
 	if strings.TrimSpace(calendarID) == "" || source == nil {
-		return GoogleCalendar{}, fmt.Errorf("Google Calendar requires a calendar ID and OAuth token source")
+		return GoogleCalendar{}, fmt.Errorf("google Calendar requires a calendar ID and OAuth token source")
 	}
 	return GoogleCalendar{calendarID: calendarID, tokenSource: source, client: &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }

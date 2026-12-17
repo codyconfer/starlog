@@ -34,7 +34,7 @@ func NewGoogleTasks(listID, accessToken string) (GoogleTasks, error) {
 
 func NewGoogleTasksWithTokenSource(listID string, source googleauth.Source) (GoogleTasks, error) {
 	if !validGoogleTaskID(listID) || source == nil {
-		return GoogleTasks{}, fmt.Errorf("Google Tasks requires a valid list ID and OAuth token source")
+		return GoogleTasks{}, fmt.Errorf("google Tasks requires a valid list ID and OAuth token source")
 	}
 	return GoogleTasks{listID: listID, tokenSource: source, client: &http.Client{
 		Timeout:       15 * time.Second,
