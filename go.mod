@@ -1,11 +1,10 @@
 module github.com/codyconfer/starlog.cli
 
-go 1.27.1github.com/charmbracelet/bubbletea v1.3.11
+go 1.27.1
 
 require (
-	github.com/charmbracelet/bubbletea v1.3.10
-	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/bubbletea v1.3.11
+	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/codyconfer/viewkit v0.5.2
 	github.com/go-keyring/keyring v0.4.0
 	github.com/mutecomm/go-sqlcipher/v4 v4.4.2
