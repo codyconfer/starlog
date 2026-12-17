@@ -13,9 +13,18 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref }}
+      - name: Check out source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.head_ref || github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/$REPOSITORY.git"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+            fetch --depth=1 origin "$REF"
+          git checkout FETCH_HEAD
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
