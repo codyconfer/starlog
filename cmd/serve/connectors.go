@@ -56,7 +56,7 @@ func newRegistry(cfg config.Config) (*timeline.Registry, error) {
 	if cfg.GoogleCalendarID != "" {
 		source, err := googleTokenSource("google-calendar", "STARLOG_GOOGLE_CALENDAR_ACCESS_TOKEN", "google-calendar-oauth-credentials", "google-calendar-access-token")
 		if err != nil {
-			return nil, fmt.Errorf("Google Calendar credentials unavailable: %w", err)
+			return nil, fmt.Errorf("google Calendar credentials unavailable: %w", err)
 		}
 		calendar, err := connectors.NewGoogleCalendarWithTokenSource(cfg.GoogleCalendarID, source)
 		if err != nil {
@@ -69,7 +69,7 @@ func newRegistry(cfg config.Config) (*timeline.Registry, error) {
 	if cfg.GoogleTasksListID != "" {
 		source, err := googleTokenSource("google-tasks", "STARLOG_GOOGLE_TASKS_ACCESS_TOKEN", "google-tasks-oauth-credentials", "google-tasks-access-token")
 		if err != nil {
-			return nil, fmt.Errorf("Google Tasks credentials unavailable: %w", err)
+			return nil, fmt.Errorf("google Tasks credentials unavailable: %w", err)
 		}
 		google, err := connectors.NewGoogleTasksWithTokenSource(cfg.GoogleTasksListID, source)
 		if err != nil {

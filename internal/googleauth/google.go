@@ -32,7 +32,7 @@ type staticSource string
 
 func (s staticSource) Token(context.Context) (string, error) {
 	if strings.TrimSpace(string(s)) == "" {
-		return "", fmt.Errorf("Google OAuth access token is required")
+		return "", fmt.Errorf("google OAuth access token is required")
 	}
 	return string(s), nil
 }
