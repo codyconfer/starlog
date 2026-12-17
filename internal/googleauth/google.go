@@ -50,7 +50,7 @@ type TokenSource struct {
 
 func NewTokenSource(credentials Credentials) (*TokenSource, error) {
 	if credentials.AccessToken == "" && (credentials.ClientID == "" || credentials.ClientSecret == "" || credentials.RefreshToken == "") {
-		return nil, fmt.Errorf("Google OAuth credentials are incomplete")
+		return nil, fmt.Errorf("google OAuth credentials are incomplete")
 	}
 	return &TokenSource{credentials: credentials, client: &http.Client{Timeout: 15 * time.Second}, tokenURL: tokenEndpoint}, nil
 }
@@ -65,7 +65,7 @@ func (s *TokenSource) Token(ctx context.Context) (string, error) {
 		if s.credentials.AccessToken != "" {
 			return s.credentials.AccessToken, nil
 		}
-		return "", fmt.Errorf("Google OAuth refresh token is missing; reconnect with `starlog connect`")
+		return "", fmt.Errorf("google OAuth refresh token is missing; reconnect with `starlog connect`")
 	}
 	form := url.Values{
 		"client_id":     {s.credentials.ClientID},
@@ -92,7 +92,7 @@ func (s *TokenSource) Token(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("decode Google OAuth refresh response: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK || result.AccessToken == "" {
-		return "", fmt.Errorf("Google OAuth token refresh failed: %s", result.Error)
+		return "", fmt.Errorf("google OAuth token refresh failed: %s", result.Error)
 	}
 	s.credentials.AccessToken = result.AccessToken
 	s.credentials.Expiry = time.Now().Add(time.Duration(result.ExpiresIn) * time.Second)
