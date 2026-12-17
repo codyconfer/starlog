@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/codyconfer/starlog/compare/v0.2.0...v0.2.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **tui:** shorten PR summaries and scroll results ([#16](https://github.com/codyconfer/starlog/issues/16)) ([4d4f8b8](https://github.com/codyconfer/starlog/commit/4d4f8b87f5c02d6cc1210641d88679bc515d1ace9eda0c804e10b9ea8055da7c))
+
 ## [0.2.0](https://github.com/codyconfer/starlog/compare/v0.1.1...v0.2.0) (2026-12-17)
 
 
