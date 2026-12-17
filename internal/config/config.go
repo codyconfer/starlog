@@ -24,6 +24,10 @@ type Config struct {
 	SlackListsListID    string `json:"slack_lists_list_id"`
 	GitHubToken         string `json:"github_token"`
 	GitHubUser          string `json:"github_user"`
+	GrafanaGCXEnabled   bool   `json:"grafana_gcx_enabled"`
+	GrafanaGCXContext   string `json:"grafana_gcx_context"`
+	GrafanaAlertArgs    string `json:"grafana_alert_args"`
+	GrafanaIncidentArgs string `json:"grafana_incident_args"`
 }
 
 // DefaultDir returns Starlog's directory within the OS user config directory.

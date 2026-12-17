@@ -33,6 +33,11 @@ func googleTokenSource(connector, envVar, credentialsKey, legacyTokenKey string)
 
 func newRegistry(cfg config.Config) (*timeline.Registry, error) {
 	registry := connectors.DemoRegistry(time.Now())
+	if cfg.GrafanaGCXEnabled {
+		if err := registry.Register(connectors.NewGCX(cfg.GrafanaGCXContext, strings.Fields(cfg.GrafanaAlertArgs), strings.Fields(cfg.GrafanaIncidentArgs))); err != nil {
+			return nil, err
+		}
+	}
 	if cfg.GitHubUser != "" {
 		if token, err := exec.Command("gh", "auth", "token").Output(); err == nil && len(token) > 0 {
 			if err := registry.Register(connectors.NewGitHub(strings.TrimSpace(string(token)), cfg.GitHubUser)); err != nil {

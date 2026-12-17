@@ -68,6 +68,11 @@ func runTimeline(ctx context.Context, stdout, stderr io.Writer, cfg config.Confi
 
 func homeRegistry(cfg config.Config) (*timeline.Registry, error) {
 	registry := &timeline.Registry{}
+	if cfg.GrafanaGCXEnabled {
+		if err := registry.Register(connectors.NewGCX(cfg.GrafanaGCXContext, strings.Fields(cfg.GrafanaAlertArgs), strings.Fields(cfg.GrafanaIncidentArgs))); err != nil {
+			return nil, err
+		}
+	}
 	if cfg.GitHubUser != "" {
 		token, err := exec.Command("gh", "auth", "token").Output()
 		if err != nil || strings.TrimSpace(string(token)) == "" {
