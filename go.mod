@@ -1,6 +1,6 @@
 module github.com/codyconfer/starlog.cli
 
-go 1.27.1
+go 1.27.5
 
 require (
 	github.com/charmbracelet/bubbletea v1.3.11
