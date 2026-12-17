@@ -87,7 +87,6 @@ func (s ReplicationHTTP) syncChanges(w http.ResponseWriter, r *http.Request) {
 		cursors[cursor.OriginId] = cursor.Sequence
 	}
 	changes := make([]timeline.TagChange, 0, len(request.Changes))
-	accepted := make(map[string]uint64)
 	for _, change := range request.Changes {
 		if change == nil || change.CreatedAt != nil && change.CreatedAt.CheckValid() != nil {
 			http.Error(w, "invalid tag change", http.StatusBadRequest)
@@ -118,33 +117,21 @@ func (s ReplicationHTTP) syncChanges(w http.ResponseWriter, r *http.Request) {
 			item.CreatedAt = change.CreatedAt.AsTime()
 		}
 		changes = append(changes, item)
-		if item.Sequence > accepted[item.OriginID] {
-			accepted[item.OriginID] = item.Sequence
-		}
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 	defer cancel()
-	if err := s.Store.ApplyRemoteChanges(ctx, changes); err != nil {
+	result, err := (timeline.ChangeSyncService{Store: s.Store, Limit: maxChangeBatch}).Exchange(ctx, timeline.ChangeBatch{
+		PeerID: request.PeerId, Changes: changes, ReceivedCursors: cursors,
+	})
+	if err != nil {
 		http.Error(w, "change batch rejected", http.StatusConflict)
 		return
 	}
-	// The sender already has every operation it submitted, so don't echo those
-	// same origin sequences back in the response.
-	for origin, sequence := range accepted {
-		if sequence > cursors[origin] {
-			cursors[origin] = sequence
-		}
-	}
-	outgoing, err := s.Store.ChangesAfter(ctx, cursors, maxChangeBatch)
-	if err != nil {
-		http.Error(w, "storage error", http.StatusInternalServerError)
-		return
-	}
 	response := &pb.SyncChangesResponse{}
-	for origin, sequence := range accepted {
+	for origin, sequence := range result.AcceptedCursors {
 		response.AcceptedCursors = append(response.AcceptedCursors, &pb.ChangeCursor{OriginId: origin, Sequence: sequence})
 	}
-	for _, change := range outgoing {
+	for _, change := range result.Changes {
 		response.Changes = append(response.Changes, encodeTagChange(change))
 	}
 	if proto.Size(response) > maxChangePayload {
