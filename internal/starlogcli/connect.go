@@ -187,14 +187,14 @@ func promptGoogleOAuth(reader *bufio.Reader, scope string) (googleauth.Credentia
 		return googleauth.Credentials{}, err
 	}
 	if clientID == "" {
-		return googleauth.Credentials{}, fmt.Errorf("Google OAuth Client ID is required (or set STARLOG_GOOGLE_CLIENT_ID)")
+		return googleauth.Credentials{}, fmt.Errorf("google OAuth client ID is required (or set STARLOG_GOOGLE_CLIENT_ID)")
 	}
 	clientSecret, err := askSecret("Google OAuth Client Secret (input hidden): ")
 	if err != nil {
 		return googleauth.Credentials{}, err
 	}
 	if clientSecret == "" {
-		return googleauth.Credentials{}, fmt.Errorf("Google OAuth Client Secret is required")
+		return googleauth.Credentials{}, fmt.Errorf("google OAuth client secret is required")
 	}
 	return googleOAuthConnect(clientID, clientSecret, scope)
 }
@@ -298,7 +298,7 @@ func googleOAuthConnect(clientID, clientSecret, scope string) (googleauth.Creden
 		if tokenResult.Error == "" {
 			tokenResult.Error = resp.Status
 		}
-		return googleauth.Credentials{}, fmt.Errorf("Google OAuth failed (refresh token required): %s", tokenResult.Error)
+		return googleauth.Credentials{}, fmt.Errorf("google OAuth failed (refresh token required): %s", tokenResult.Error)
 	}
 	return googleauth.Credentials{
 		ClientID: clientID, ClientSecret: clientSecret, RefreshToken: tokenResult.RefreshToken,
