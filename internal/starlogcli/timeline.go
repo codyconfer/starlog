@@ -31,7 +31,7 @@ func tagCommand(ctx context.Context, stdout io.Writer, args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintln(stdout, strings.Join(tags, ", "))
+	_, _ = fmt.Fprintln(stdout, strings.Join(tags, ", "))
 	return nil
 }
 
@@ -52,11 +52,11 @@ func runTimeline(ctx context.Context, stdout, stderr io.Writer, cfg config.Confi
 		if err := store.Sync(ctx, registry, from, to); err != nil {
 			return err
 		}
-		fmt.Fprintln(stdout, "Timeline refreshed")
+		_, _ = fmt.Fprintln(stdout, "Timeline refreshed")
 		return nil
 	}
 	if err := store.Sync(ctx, registry, now.Add(-48*time.Hour), now.Add(48*time.Hour)); err != nil {
-		fmt.Fprintln(stderr, "sync warning:", err)
+		_, _ = fmt.Fprintln(stderr, "sync warning:", err)
 	}
 	home, err := loadHome(ctx, store, cfg, from, to)
 	if err != nil {

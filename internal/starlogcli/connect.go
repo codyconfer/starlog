@@ -113,7 +113,7 @@ func connectCommand(args []string) error {
 			return err
 		}
 		if token == "" {
-			return fmt.Errorf("Google Calendar access token is required")
+			return fmt.Errorf("calendar access token is required")
 		}
 		if err := keyring.Set(connectorKeyringService, "google-calendar-access-token", []byte(token)); err != nil {
 			return fmt.Errorf("save Google Calendar token to OS keychain: %w", err)
@@ -131,7 +131,7 @@ func connectCommand(args []string) error {
 			return err
 		}
 		if strings.TrimSpace(listID) == "" {
-			return fmt.Errorf("Google Tasks list ID is required")
+			return fmt.Errorf("tasks list ID is required")
 		}
 		token, err := askSecret("Google OAuth access token (input hidden): ")
 		if err != nil {
