@@ -1,6 +1,6 @@
 module github.com/codyconfer/starlog.cli
 
-go 1.26.5
+go 1.26.12
 
 require (
 	github.com/charmbracelet/bubbletea v1.3.10
@@ -9,6 +9,7 @@ require (
 	github.com/go-keyring/keyring v0.3.1
 	github.com/mutecomm/go-sqlcipher/v4 v4.4.2
 	github.com/quic-go/quic-go v0.66.0
+	golang.org/x/term v0.48.0
 	google.golang.org/protobuf v1.36.6
 )
 
@@ -38,9 +39,8 @@ require (
 	github.com/quic-go/qpack v0.6.0 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/xo/terminfo v1.3.1 // indirect
-	golang.org/x/crypto v0.58.0 // indirect
-	golang.org/x/net v0.61.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/term v0.48.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 )
