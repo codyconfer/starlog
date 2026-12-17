@@ -25,7 +25,7 @@ jobs:
           git -c "http.extraheader=AUTHORIZATION: basic $auth" \
             fetch --depth=1 origin "$REF"
           git checkout FETCH_HEAD
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
