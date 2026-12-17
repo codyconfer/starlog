@@ -8,10 +8,28 @@ import (
 	"time"
 
 	"github.com/codyconfer/starlog/internal/config"
+	"github.com/codyconfer/starlog/internal/googleauth"
 	"github.com/codyconfer/starlog/internal/timeline"
 	"github.com/codyconfer/starlog/plugins/connectors"
 	"github.com/go-keyring/keyring"
 )
+
+func googleTokenSource(connector, envVar, credentialsKey, legacyTokenKey string) (googleauth.Source, error) {
+	if token := os.Getenv(envVar); token != "" {
+		return googleauth.StaticSource(token), nil
+	}
+	if data, err := keyring.Get("Starlog Connectors", credentialsKey); err == nil {
+		credentials, err := googleauth.DecodeCredentials(data)
+		if err != nil {
+			return nil, err
+		}
+		return googleauth.NewTokenSource(credentials)
+	}
+	if token, err := keyring.Get("Starlog Connectors", legacyTokenKey); err == nil && len(token) > 0 {
+		return googleauth.StaticSource(string(token)), nil
+	}
+	return nil, fmt.Errorf("run `starlog connect %s` to authorize", connector)
+}
 
 func newRegistry(cfg config.Config) (*timeline.Registry, error) {
 	registry := connectors.DemoRegistry(time.Now())
@@ -36,13 +54,11 @@ func newRegistry(cfg config.Config) (*timeline.Registry, error) {
 		}
 	}
 	if cfg.GoogleCalendarID != "" {
-		token := os.Getenv("STARLOG_GOOGLE_CALENDAR_ACCESS_TOKEN")
-		if token == "" {
-			if stored, err := keyring.Get("Starlog Connectors", "google-calendar-access-token"); err == nil {
-				token = string(stored)
-			}
+		source, err := googleTokenSource("google-calendar", "STARLOG_GOOGLE_CALENDAR_ACCESS_TOKEN", "google-calendar-oauth-credentials", "google-calendar-access-token")
+		if err != nil {
+			return nil, fmt.Errorf("google Calendar credentials unavailable: %w", err)
 		}
-		calendar, err := connectors.NewGoogleCalendar(cfg.GoogleCalendarID, token)
+		calendar, err := connectors.NewGoogleCalendarWithTokenSource(cfg.GoogleCalendarID, source)
 		if err != nil {
 			return nil, err
 		}
@@ -51,13 +67,11 @@ func newRegistry(cfg config.Config) (*timeline.Registry, error) {
 		}
 	}
 	if cfg.GoogleTasksListID != "" {
-		token := os.Getenv("STARLOG_GOOGLE_TASKS_ACCESS_TOKEN")
-		if token == "" {
-			if stored, err := keyring.Get("Starlog Connectors", "google-tasks-access-token"); err == nil {
-				token = string(stored)
-			}
+		source, err := googleTokenSource("google-tasks", "STARLOG_GOOGLE_TASKS_ACCESS_TOKEN", "google-tasks-oauth-credentials", "google-tasks-access-token")
+		if err != nil {
+			return nil, fmt.Errorf("google Tasks credentials unavailable: %w", err)
 		}
-		google, err := connectors.NewGoogleTasks(cfg.GoogleTasksListID, token)
+		google, err := connectors.NewGoogleTasksWithTokenSource(cfg.GoogleTasksListID, source)
 		if err != nil {
 			return nil, err
 		}

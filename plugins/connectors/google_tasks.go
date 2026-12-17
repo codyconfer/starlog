@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/codyconfer/starlog/internal/googleauth"
 	"github.com/codyconfer/starlog/internal/timeline"
 )
 
@@ -19,16 +20,23 @@ const googleTaskKind = "TASK"
 // GoogleTasks exposes one configured Google Tasks list.
 // The access token must have the OAuth tasks scope for completing tasks.
 type GoogleTasks struct {
-	listID string
-	token  string
-	client *http.Client
+	listID      string
+	tokenSource googleauth.Source
+	client      *http.Client
 }
 
 func NewGoogleTasks(listID, accessToken string) (GoogleTasks, error) {
-	if !validGoogleTaskID(listID) || strings.TrimSpace(accessToken) == "" {
+	if strings.TrimSpace(accessToken) == "" {
 		return GoogleTasks{}, fmt.Errorf("Google Tasks requires a valid list ID and OAuth access token")
 	}
-	return GoogleTasks{listID: listID, token: accessToken, client: &http.Client{
+	return NewGoogleTasksWithTokenSource(listID, googleauth.StaticSource(accessToken))
+}
+
+func NewGoogleTasksWithTokenSource(listID string, source googleauth.Source) (GoogleTasks, error) {
+	if !validGoogleTaskID(listID) || source == nil {
+		return GoogleTasks{}, fmt.Errorf("google Tasks requires a valid list ID and OAuth token source")
+	}
+	return GoogleTasks{listID: listID, tokenSource: source, client: &http.Client{
 		Timeout:       15 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}, nil
@@ -111,7 +119,11 @@ func (g GoogleTasks) request(ctx context.Context, method, endpoint, body string,
 	if err != nil {
 		return err
 	}
-	req.Header.Set("Authorization", "Bearer "+g.token)
+	token, err := g.tokenSource.Token(ctx)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Accept", "application/json")
 	if body != "" {
 		req.Header.Set("Content-Type", "application/json")

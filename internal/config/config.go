@@ -51,7 +51,8 @@ func ResolveDatabasePath(path string) (string, error) {
 	return filepath.Join(dir, "timeline.db"), nil
 }
 
-func resolveConfigPath(path string) (string, error) {
+// ResolveConfigPath returns the config path selected by an explicit path, STARLOG_CONFIG, or the OS default.
+func ResolveConfigPath(path string) (string, error) {
 	if path == "" {
 		path = os.Getenv("STARLOG_CONFIG")
 	}
@@ -67,7 +68,7 @@ func resolveConfigPath(path string) (string, error) {
 
 // Save writes a JSON configuration file using the same path rules as Load.
 func Save(path string, cfg Config) error {
-	path, err := resolveConfigPath(path)
+	path, err := ResolveConfigPath(path)
 	if err != nil {
 		return err
 	}
@@ -90,7 +91,7 @@ func Save(path string, cfg Config) error {
 // Load reads a JSON configuration file. An empty path uses STARLOG_CONFIG,
 // then falls back to config.json in DefaultDir. Missing files yield zero values.
 func Load(path string) (Config, error) {
-	path, err := resolveConfigPath(path)
+	path, err := ResolveConfigPath(path)
 	if err != nil {
 		return Config{}, err
 	}

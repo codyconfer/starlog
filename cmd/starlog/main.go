@@ -35,6 +35,8 @@ func run(ctx context.Context, stdout, stderr io.Writer, days int, args []string)
 			return report(1, actionsCommand(args[1:]))
 		case "connect":
 			return report(1, connectCommand(args[1:]))
+		case "config":
+			return report(1, configCommand(args[1:]))
 		case "register":
 			return report(1, registerCommand(args[1:]))
 		}
