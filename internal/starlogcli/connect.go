@@ -28,7 +28,7 @@ const connectorKeyringService = "Starlog Connectors"
 
 func connectCommand(args []string) error {
 	if len(args) > 0 && (args[0] == "-h" || args[0] == "--help") {
-		fmt.Println("usage: starlog connect [github|google-tasks|google-calendar|slack]")
+		fmt.Println("usage: starlog connect [github|google-tasks|google-calendar|slack|gcx]")
 		return nil
 	}
 	cfg, err := config.Load("")
@@ -38,7 +38,7 @@ func connectCommand(args []string) error {
 	reader := bufio.NewReader(os.Stdin)
 	connector := ""
 	if len(args) > 1 {
-		return fmt.Errorf("usage: starlog connect [github|google-tasks|google-calendar|slack]")
+		return fmt.Errorf("usage: starlog connect [github|google-tasks|google-calendar|slack|gcx]")
 	}
 	if len(args) == 1 {
 		connector = args[0]
@@ -48,6 +48,7 @@ func connectCommand(args []string) error {
 		fmt.Println("  2) Google Tasks")
 		fmt.Println("  3) Slack Lists")
 		fmt.Println("  4) Google Calendar")
+		fmt.Println("  5) Grafana (gcx)")
 		choice, err := ask(reader, "Choose 1, 2, 3, or 4: ")
 		if err != nil {
 			return err
@@ -61,11 +62,29 @@ func connectCommand(args []string) error {
 			connector = "slack"
 		case "4":
 			connector = "google-calendar"
+		case "5":
+			connector = "gcx"
 		default:
 			return fmt.Errorf("please choose 1, 2, 3, or 4")
 		}
 	}
 	switch connector {
+	case "gcx":
+		if _, err := exec.LookPath("gcx"); err != nil {
+			return fmt.Errorf("Grafana CLI (gcx) is required; install gcx and authenticate with `gcx login`")
+		}
+		if _, err := exec.Command("gcx", "version").Output(); err != nil {
+			return fmt.Errorf("gcx is unavailable; install it and authenticate with `gcx login`: %w", err)
+		}
+		cfg.GrafanaGCXContext, err = askDefault(reader, "gcx context (blank for current)", cfg.GrafanaGCXContext)
+		if err != nil {
+			return err
+		}
+		cfg.GrafanaGCXEnabled = true
+		if err := config.Save("", cfg); err != nil {
+			return err
+		}
+		fmt.Println("Grafana connected through gcx. Alert instances and IRM incidents will be synced. Set grafana_alert_args and grafana_incident_args in config to apply gcx filters.")
 	case "github":
 		if _, err := exec.LookPath("gh"); err != nil {
 			return fmt.Errorf("github CLI (gh) is required; install it and run `gh auth login` first")
