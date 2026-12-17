@@ -237,7 +237,7 @@ func googleOAuthConnect(clientID, clientSecret, scope string) (googleauth.Creden
 		if code == "" {
 			http.Error(w, "Google did not return an authorization code. You can close this page.", http.StatusBadRequest)
 			select {
-			case result <- callbackResult{err: fmt.Errorf("Google OAuth callback did not include a code")}:
+			case result <- callbackResult{err: fmt.Errorf("google OAuth callback did not include a code")}:
 			default:
 			}
 			return
@@ -328,7 +328,7 @@ func slackOAuthConnect(clientID, clientSecret string) (string, error) {
 		if r.URL.Query().Get("state") != state {
 			http.Error(w, "Invalid OAuth state. You can close this page.", http.StatusBadRequest)
 			select {
-			case result <- callbackResult{err: fmt.Errorf("Slack OAuth state did not match")}:
+			case result <- callbackResult{err: fmt.Errorf("slack OAuth state did not match")}:
 			default:
 			}
 			return
@@ -336,7 +336,7 @@ func slackOAuthConnect(clientID, clientSecret string) (string, error) {
 		if oauthErr := r.URL.Query().Get("error"); oauthErr != "" {
 			http.Error(w, "Slack authorization was not completed. You can close this page.", http.StatusBadRequest)
 			select {
-			case result <- callbackResult{err: fmt.Errorf("Slack authorization failed: %s", oauthErr)}:
+			case result <- callbackResult{err: fmt.Errorf("slack authorization failed: %s", oauthErr)}:
 			default:
 			}
 			return
@@ -345,7 +345,7 @@ func slackOAuthConnect(clientID, clientSecret string) (string, error) {
 		if code == "" {
 			http.Error(w, "Slack did not return an authorization code. You can close this page.", http.StatusBadRequest)
 			select {
-			case result <- callbackResult{err: fmt.Errorf("Slack OAuth callback did not include a code")}:
+			case result <- callbackResult{err: fmt.Errorf("slack OAuth callback did not include a code")}:
 			default:
 			}
 			return
