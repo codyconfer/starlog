@@ -40,6 +40,35 @@ func TestRunRefresh(t *testing.T) {
 	}
 }
 
+func TestConfigClearRestoresDefaultConfig(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "custom-config.json")
+	t.Setenv("STARLOG_CONFIG", path)
+	if err := config.Save(path, config.Config{Address: "127.0.0.1:1234", GoogleTasksListID: "list"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := configCommand([]string{"--clear"}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := config.Load(path)
+	if err != nil || got != (config.Config{}) {
+		t.Fatalf("config after --clear = %+v, %v; want defaults", got, err)
+	}
+}
+
+func TestConfigClearRejectsUnknownOptions(t *testing.T) {
+	if err := configCommand([]string{"--unknown"}); err == nil || err.Error() != "usage: starlog config [--clear]" {
+		t.Fatalf("configCommand error = %v", err)
+	}
+}
+
+func TestRunConfigRequiresEditor(t *testing.T) {
+	t.Setenv("EDITOR", "")
+	var stdout, stderr bytes.Buffer
+	if code := run(t.Context(), &stdout, &stderr, 3, []string{"config"}); code != 1 || stderr.String() != "EDITOR is not set; set it to your preferred text editor\n" || stdout.Len() != 0 {
+		t.Fatalf("run = %d, stdout %q, stderr %q; want missing-editor error", code, &stdout, &stderr)
+	}
+}
+
 func TestRunSubcommandFailure(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if code := run(t.Context(), &stdout, &stderr, 0, []string{"replicate"}); code != 1 || !strings.HasPrefix(stderr.String(), "usage: starlog replicate ") || stdout.Len() != 0 {

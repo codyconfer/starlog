@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/codyconfer/starlog/internal/googleauth"
 	"github.com/codyconfer/starlog/internal/timeline"
 )
 
@@ -18,16 +19,23 @@ const googleCalendarEventKind = "EVENT"
 
 // GoogleCalendar fetches events from one configured Google Calendar.
 type GoogleCalendar struct {
-	calendarID string
-	token      string
-	client     *http.Client
+	calendarID  string
+	tokenSource googleauth.Source
+	client      *http.Client
 }
 
 func NewGoogleCalendar(calendarID, accessToken string) (GoogleCalendar, error) {
-	if strings.TrimSpace(calendarID) == "" || strings.TrimSpace(accessToken) == "" {
+	if strings.TrimSpace(accessToken) == "" {
 		return GoogleCalendar{}, fmt.Errorf("Google Calendar requires a calendar ID and OAuth access token")
 	}
-	return GoogleCalendar{calendarID: calendarID, token: accessToken, client: &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+	return NewGoogleCalendarWithTokenSource(calendarID, googleauth.StaticSource(accessToken))
+}
+
+func NewGoogleCalendarWithTokenSource(calendarID string, source googleauth.Source) (GoogleCalendar, error) {
+	if strings.TrimSpace(calendarID) == "" || source == nil {
+		return GoogleCalendar{}, fmt.Errorf("Google Calendar requires a calendar ID and OAuth token source")
+	}
+	return GoogleCalendar{calendarID: calendarID, tokenSource: source, client: &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 
 func (g GoogleCalendar) ID() string { return googleCalendarID }
@@ -114,7 +122,11 @@ func (g GoogleCalendar) request(ctx context.Context, endpoint string, dest any) 
 	if err != nil {
 		return err
 	}
-	req.Header.Set("Authorization", "Bearer "+g.token)
+	token, err := g.tokenSource.Token(ctx)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Accept", "application/json")
 	resp, err := g.client.Do(req)
 	if err != nil {
