@@ -58,10 +58,10 @@ func connectCommand(args []string) error {
 	switch connector {
 	case "github":
 		if _, err := exec.LookPath("gh"); err != nil {
-			return fmt.Errorf("GitHub CLI (gh) is required; install it and run `gh auth login` first")
+			return fmt.Errorf("github CLI (gh) is required; install it and run `gh auth login` first")
 		}
 		if _, err := exec.Command("gh", "auth", "token").Output(); err != nil {
-			return fmt.Errorf("GitHub CLI is not authenticated; run `gh auth login` first")
+			return fmt.Errorf("github CLI is not authenticated; run `gh auth login` first")
 		}
 		userBytes, err := exec.Command("gh", "api", "user", "--jq", ".login").Output()
 		if err != nil {
@@ -82,7 +82,7 @@ func connectCommand(args []string) error {
 			return err
 		}
 		if strings.TrimSpace(listID) == "" {
-			return fmt.Errorf("Slack list ID is required")
+			return fmt.Errorf("list ID is required")
 		}
 		token, err := askSecret("Slack bot token (input hidden): ")
 		if err != nil {
@@ -138,7 +138,7 @@ func connectCommand(args []string) error {
 			return err
 		}
 		if token == "" {
-			return fmt.Errorf("Google access token is required")
+			return fmt.Errorf("access token is required")
 		}
 		if err := keyring.Set(connectorKeyringService, "google-tasks-access-token", []byte(token)); err != nil {
 			return fmt.Errorf("save Google token to OS keychain: %w", err)

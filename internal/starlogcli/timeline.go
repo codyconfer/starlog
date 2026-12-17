@@ -71,7 +71,7 @@ func homeRegistry(cfg config.Config) (*timeline.Registry, error) {
 	if cfg.GitHubUser != "" {
 		token, err := exec.Command("gh", "auth", "token").Output()
 		if err != nil || strings.TrimSpace(string(token)) == "" {
-			return nil, fmt.Errorf("GitHub is configured but gh authentication is unavailable; run `gh auth login`")
+			return nil, fmt.Errorf("github is configured but gh authentication is unavailable; run `gh auth login`")
 		}
 		if err := registry.Register(connectors.NewGitHub(strings.TrimSpace(string(token)), cfg.GitHubUser)); err != nil {
 			return nil, err
@@ -80,7 +80,7 @@ func homeRegistry(cfg config.Config) (*timeline.Registry, error) {
 	if cfg.SlackListsListID != "" {
 		token, err := keyring.Get(connectorKeyringService, "slack-lists-bot-token")
 		if err != nil {
-			return nil, fmt.Errorf("Slack Lists is configured but the bot token is unavailable: %w", err)
+			return nil, fmt.Errorf("slack lists is configured but the bot token is unavailable: %w", err)
 		}
 		slack, err := connectors.NewSlackLists(cfg.SlackListsListID, string(token))
 		if err != nil {
@@ -93,7 +93,7 @@ func homeRegistry(cfg config.Config) (*timeline.Registry, error) {
 	if cfg.GoogleCalendarID != "" {
 		token, err := keyring.Get(connectorKeyringService, "google-calendar-access-token")
 		if err != nil {
-			return nil, fmt.Errorf("Google Calendar is configured but its access token is unavailable: %w", err)
+			return nil, fmt.Errorf("google calendar is configured but its access token is unavailable: %w", err)
 		}
 		calendar, err := connectors.NewGoogleCalendar(cfg.GoogleCalendarID, string(token))
 		if err != nil {
