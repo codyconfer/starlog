@@ -9,7 +9,7 @@ require (
 	github.com/go-keyring/keyring v0.4.0
 	github.com/mutecomm/go-sqlcipher/v4 v4.4.2
 	github.com/quic-go/quic-go v0.66.0
-	golang.org/x/term v0.48.0
+	golang.org/x/term v0.49.0
 	google.golang.org/protobuf v1.36.12
 )
 
@@ -40,6 +40,6 @@ require (
 	github.com/xo/terminfo v1.3.1 // indirect
 	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/net v0.64.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 )
