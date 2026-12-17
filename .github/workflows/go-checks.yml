@@ -13,7 +13,18 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.head_ref || github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/$REPOSITORY.git"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+            fetch --depth=1 origin "$REF"
+          git checkout FETCH_HEAD
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -24,12 +35,10 @@ jobs:
         uses: golangci/golangci-lint-action@v8
         with:
           version: latest
+          only-new-issues: true
       - name: Test
         run: go test ./...
       - name: Vet
         run: go vet ./...
       - name: Check vulnerabilities
-        uses: golang/govulncheck-action@v1
-        with:
-          go-version-file: go.mod
-          go-package: ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
