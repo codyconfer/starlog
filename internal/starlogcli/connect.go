@@ -82,14 +82,14 @@ func connectCommand(args []string) error {
 			return err
 		}
 		if strings.TrimSpace(listID) == "" {
-			return fmt.Errorf("Slack List ID is required")
+			return fmt.Errorf("Slack list ID is required")
 		}
 		token, err := askSecret("Slack bot token (input hidden): ")
 		if err != nil {
 			return err
 		}
 		if token == "" {
-			return fmt.Errorf("Slack bot token is required")
+			return fmt.Errorf("bot token is required")
 		}
 		if err := keyring.Set(connectorKeyringService, "slack-lists-bot-token", []byte(token)); err != nil {
 			return fmt.Errorf("save Slack token to OS keychain: %w", err)
@@ -106,7 +106,7 @@ func connectCommand(args []string) error {
 			return err
 		}
 		if strings.TrimSpace(calendarID) == "" {
-			return fmt.Errorf("Google Calendar ID is required")
+			return fmt.Errorf("calendar ID is required")
 		}
 		token, err := askSecret("Google Calendar OAuth access token (input hidden): ")
 		if err != nil {

@@ -21,7 +21,7 @@ func tagCommand(ctx context.Context, stdout io.Writer, args []string) error {
 	if err != nil {
 		return err
 	}
-	defer store.Close()
+	defer func() { _ = store.Close() }()
 
 	id := args[0]
 	if len(args) > 1 {
@@ -44,7 +44,7 @@ func runTimeline(ctx context.Context, stdout, stderr io.Writer, cfg config.Confi
 	if err != nil {
 		return err
 	}
-	defer store.Close()
+	defer func() { _ = store.Close() }()
 
 	now := time.Now()
 	from, to := now.Add(-time.Duration(days)*24*time.Hour), now

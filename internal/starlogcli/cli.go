@@ -22,7 +22,7 @@ func run(ctx context.Context, stdout, stderr io.Writer, days int, args []string)
 		if err == nil {
 			return 0
 		}
-		fmt.Fprintln(stderr, err)
+		_, _ = fmt.Fprintln(stderr, err)
 		return code
 	}
 
@@ -40,7 +40,7 @@ func run(ctx context.Context, stdout, stderr io.Writer, days int, args []string)
 		}
 		if strings.EqualFold(args[0], "tag") {
 			if len(args) < 2 {
-				fmt.Fprintln(stderr, "usage: starlog tag <item-id> [tag ...]")
+				_, _ = fmt.Fprintln(stderr, "usage: starlog tag <item-id> [tag ...]")
 				return 2
 			}
 			return report(1, tagCommand(ctx, stdout, args[1:]))
@@ -48,7 +48,7 @@ func run(ctx context.Context, stdout, stderr io.Writer, days int, args []string)
 		refresh = strings.EqualFold(args[0], "refresh")
 	}
 	if days < 1 {
-		fmt.Fprintln(stderr, "days must be at least 1")
+		_, _ = fmt.Fprintln(stderr, "days must be at least 1")
 		return 2
 	}
 	cfg, err := config.Load("")
