@@ -8,7 +8,7 @@ require (
 	github.com/codyconfer/viewkit v0.5.2
 	github.com/go-keyring/keyring v0.4.0
 	github.com/mutecomm/go-sqlcipher/v4 v4.4.2
-	github.com/quic-go/quic-go v0.66.0
+	github.com/quic-go/quic-go v0.67.0
 	golang.org/x/term v0.48.0
 	google.golang.org/protobuf v1.36.12
 )
