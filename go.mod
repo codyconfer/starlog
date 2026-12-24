@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
-	github.com/codyconfer/viewkit v0.5.2
+	github.com/codyconfer/viewkit v0.5.3
 	github.com/go-keyring/keyring v0.4.0
 	github.com/mutecomm/go-sqlcipher/v4 v4.4.2
 	github.com/quic-go/quic-go v0.66.0
@@ -16,7 +16,7 @@ require (
 require (
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
-	github.com/charmbracelet/x/ansi v0.11.9 // indirect
+	github.com/charmbracelet/x/ansi v0.12.0 // indirect
 	github.com/charmbracelet/x/cellbuf v0.0.15 // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
